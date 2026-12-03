@@ -1,0 +1,55 @@
+---
+locale: zh-CN
+---
+# HaryAI
+
+在你的 New API 里接入 [HaryAI](https://haryai.com) 的 Seedance 视频，价格低于官方价：Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock。Unlock 型号的内容限制更少。客户端按火山方舟原生的视频接口或 OpenAI 的视频接口调用，不需要改。
+
+## 渠道设置
+
+1. 在 [HaryAI 账户页](https://haryai.com/zh/dashboard)拿到 API key。
+2. 新建渠道，类型选择 **New API**，API 地址填写 `https://api.haryai.com`，密钥填写你的 HaryAI key。
+3. 点击 **从上游获取**，勾选你要卖的模型。对话和图片模型走这个渠道就能用，不需要插件。
+4. 在 **上游任务插件** 里选择 **HaryAI**。不要选 doubao：它只声明了火山方舟自己的型号表，New API 会拒绝 Flash 和所有 Unlock 型号。
+
+也可以新建 **任务插件** 类型的渠道并绑定 HaryAI，只用于视频。API 地址留空，默认就是 `https://api.haryai.com`。
+
+## 模型与接口
+
+| 接口 | 模型 |
+| --- | --- |
+| `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-5-260628`、`dreamina-seedance-2-5-260628`、`doubao-seedance-2-5-flash-261115`、`dreamina-seedance-2-5-flash-261115` |
+| `POST /v1/videos` | 同上 |
+
+客户端轮询 `GET /api/v3/contents/generations/tasks/{task_id}`（或 `GET /v1/videos/{video_id}`），从你的网关下载视频。
+
+## 计费
+
+价格表有三个字段：`tokens` 是 Seedance 的计费 token，提交时按请求的时长和分辨率预估，完成后按实际数量结算；`resolution` 是输出分辨率；`video_input` 表示请求里有没有参考视频，有参考视频时 Seedance 的单价更低。
+
+下面是 HaryAI 对每个型号收你的价格，写成 New API 的计费表达式。把里面每个 token 的单价乘上你的加价倍数，就是你的售价：
+
+| 模型 | HaryAI 的价格 |
+| --- | --- |
+| `doubao-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 6.16 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 10.296 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 5.632 / 1000000) : tier("base", u("tokens") * 9.416 / 1000000)` |
+| `dreamina-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 6.58 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 10.998 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.016 / 1000000) : tier("base", u("tokens") * 10.058 / 1000000)` |
+| `doubao-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 3.784 / 1000000) : tier("base", u("tokens") * 6.16 / 1000000)` |
+| `dreamina-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.042 / 1000000) : tier("base", u("tokens") * 6.58 / 1000000)` |
+
+全部模型的价格见 [haryai.com/zh/pricing](https://haryai.com/zh/pricing)。
+
+## 示例
+
+```bash
+curl https://your-gateway.example.com/api/v3/contents/generations/tasks \
+  -H "Authorization: Bearer sk-..." \
+  -H "Content-Type: application/json" \
+  -d '{"model": "doubao-seedance-2-5-flash-261115", "content": [{"type": "text", "text": "A cat on a windowsill"}], "duration": 5, "resolution": "480p"}'
+```
+
+## 限制
+
+- 不支持 `callback_url`，请轮询任务。
+- 只有 Seedance 2.5 支持 Draft 模式（`"draft": true`）。
+- HaryAI 只保留生成好的视频 24 小时，请在这之前从你的网关下载。
+- 需要 New API v1.0.0-rc.39 或更高版本。
