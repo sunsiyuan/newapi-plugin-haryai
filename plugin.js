@@ -58,7 +58,7 @@ function usageExamples(profile) {
 
 export const meta = {
   apiVersion: 1,
-  key: "haryai",
+  key: "sunsiyuan_haryai",
   name: "HaryAI",
   description: {
     en: "Seedance video from HaryAI, below the official price, in Volcengine Ark's format",

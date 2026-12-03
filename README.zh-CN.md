@@ -27,16 +27,14 @@ locale: zh-CN
 
 价格表有三个字段：`tokens` 是 Seedance 的计费 token，提交时按请求的时长和分辨率预估，完成后按实际数量结算；`resolution` 是输出分辨率；`video_input` 表示请求里有没有参考视频，有参考视频时 Seedance 的单价更低。
 
-下面是 HaryAI 对每个型号收你的价格，写成 New API 的计费表达式。把里面每个 token 的单价乘上你的加价倍数，就是你的售价：
+下面是每个型号的官方价，写成了计费表达式：在 New API 里打开这个模型的 **定价**，编辑器模式选择 **表达式编辑器**，粘贴后保存。这样你就按官方价卖，HaryAI 给你的折扣就是你的利润；想卖得更便宜，就把里面的单价改小。图片模型的价格和带截图的步骤见 [haryai.com/zh/docs/new-api](https://haryai.com/zh/docs/new-api)。
 
-| 模型 | HaryAI 的价格 |
+| 模型 | 官方价 |
 | --- | --- |
-| `doubao-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 6.16 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 10.296 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 5.632 / 1000000) : tier("base", u("tokens") * 9.416 / 1000000)` |
-| `dreamina-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 6.58 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 10.998 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.016 / 1000000) : tier("base", u("tokens") * 10.058 / 1000000)` |
-| `doubao-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 3.784 / 1000000) : tier("base", u("tokens") * 6.16 / 1000000)` |
-| `dreamina-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.042 / 1000000) : tier("base", u("tokens") * 6.58 / 1000000)` |
-
-全部模型的价格见 [haryai.com/zh/pricing](https://haryai.com/zh/pricing)。
+| `doubao-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 11.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.4 / 1000000) : tier("base", u("tokens") * 10.7 / 1000000)` |
+| `dreamina-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 11.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.4 / 1000000) : tier("base", u("tokens") * 10.7 / 1000000)` |
+| `doubao-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.3 / 1000000) : tier("base", u("tokens") * 7 / 1000000)` |
+| `dreamina-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.3 / 1000000) : tier("base", u("tokens") * 7 / 1000000)` |
 
 ## 示例
 

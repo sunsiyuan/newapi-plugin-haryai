@@ -28,16 +28,14 @@ Clients poll `GET /api/v3/contents/generations/tasks/{task_id}` (or `GET /v1/vid
 
 The price table has three fields: `tokens`, Seedance's billing tokens (estimated from the requested duration and resolution at submit, the delivered count on completion); `resolution`, the output resolution; and `video_input`, whether the request has a reference video, which Seedance bills at a lower rate.
 
-What HaryAI charges you for each model, as a New API billing expression. Multiply the per-token numbers by your markup to set your price:
+Each model's official price as a billing expression: open the model's **Pricing** in New API, switch the editor to **Expression editor**, paste it and save. You then sell at the official price and keep HaryAI's discount; lower the numbers to sell for less. Image models and step-by-step screenshots: [haryai.com/en/docs/new-api](https://haryai.com/en/docs/new-api).
 
-| Model | HaryAI's price |
+| Model | Official price |
 | --- | --- |
-| `doubao-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 6.16 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 10.296 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 5.632 / 1000000) : tier("base", u("tokens") * 9.416 / 1000000)` |
-| `dreamina-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 6.58 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 10.998 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.016 / 1000000) : tier("base", u("tokens") * 10.058 / 1000000)` |
-| `doubao-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 3.784 / 1000000) : tier("base", u("tokens") * 6.16 / 1000000)` |
-| `dreamina-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.042 / 1000000) : tier("base", u("tokens") * 6.58 / 1000000)` |
-
-Prices of every model: [haryai.com/en/pricing](https://haryai.com/en/pricing).
+| `doubao-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 11.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.4 / 1000000) : tier("base", u("tokens") * 10.7 / 1000000)` |
+| `dreamina-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 11.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.4 / 1000000) : tier("base", u("tokens") * 10.7 / 1000000)` |
+| `doubao-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.3 / 1000000) : tier("base", u("tokens") * 7 / 1000000)` |
+| `dreamina-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.3 / 1000000) : tier("base", u("tokens") * 7 / 1000000)` |
 
 ## Example
 

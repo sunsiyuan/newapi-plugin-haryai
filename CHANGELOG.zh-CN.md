@@ -1,6 +1,6 @@
 ---
 changelogVersion: 1
-plugin: "haryai"
+plugin: "sunsiyuan_haryai"
 version: "1.0.0"
 locale: "zh-CN"
 ---
