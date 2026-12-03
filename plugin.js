@@ -9,8 +9,10 @@
 // Task Plugin channel (type 61). Chat and image models go through the New
 // API channel itself and don't need the plugin.
 //
-// The model table between the markers is generated from HaryAI's catalog
-// (haryai-geo build/newapi-plugin-haryai.mts); the rest is written by hand.
+// The model table and meta, between their markers, are generated from
+// HaryAI's catalog (haryai-geo build/newapi-plugin-haryai.mts); meta is a plain
+// literal because New API's marketplace reads it without running the file.
+// The rest is written by hand.
 
 // <models>
 // Generated from HaryAI's catalog (4 video models a retail key can use): output
@@ -26,62 +28,462 @@ const VIDEO_MODELS = {
 const ALL_RESOLUTIONS = ["480p", "720p", "1080p"];
 const DEFAULT_PROFILE = { resolutions: ALL_RESOLUTIONS, maxDuration: 30, videoInput: true };
 
-function usageSchema(profile) {
-  const labels = {};
-  for (const resolution of profile.resolutions) labels[resolution] = { en: resolution, zh: resolution };
-  const schema = {
-    // Ark's billing tokens: estimated at submit, the delivered count on completion.
-    tokens: { type: "number", unit: "token", description: { en: "Billing token unit price", zh: "计费 Token 单价" } },
-    // Seedance's token price differs by output resolution.
-    resolution: { enum: profile.resolutions, enumLabels: labels, description: { en: "Output video resolution", zh: "输出视频分辨率" } },
-  };
-  // A reference video in the input bills at a lower unit price.
-  if (profile.videoInput) {
-    schema.video_input = {
-      enum: ["none", "video"],
-      enumLabels: { none: { en: "No reference video", zh: "无参考视频" }, video: { en: "With reference video", zh: "有参考视频" } },
-      description: { en: "Reference video input", zh: "参考视频输入" },
-    };
-  }
-  return schema;
-}
-
-// Ark's formula: tokens = seconds × width × height × 24 / 1024, at the
-// largest 16:9 size of each tier so a reservation never falls short.
-function usageExamples(profile) {
-  return profile.resolutions.map(function (resolution) {
-    const facts = { tokens: estimateTokens(5, resolution), resolution: resolution };
-    if (profile.videoInput) facts.video_input = "none";
-    return { label: resolution + " 5s", facts: facts };
-  });
-}
-
+// <meta>
 export const meta = {
-  apiVersion: 1,
-  key: "sunsiyuan_haryai",
-  name: "HaryAI",
-  description: {
-    en: "Seedance video from HaryAI, below the official price, in Volcengine Ark's format",
-    zh: "HaryAI 的 Seedance 视频，低于官方价，火山方舟原生格式",
+  "apiVersion": 1,
+  "key": "sunsiyuan_haryai",
+  "name": "HaryAI",
+  "description": {
+    "en": "Seedance video from HaryAI, in Volcengine Ark's and OpenAI's video formats",
+    "zh": "HaryAI 的 Seedance 视频，火山方舟和 OpenAI 两种视频接口"
   },
-  version: "1.0.0",
-  author: { name: "HaryAI", url: "https://haryai.com" },
-  website: "https://haryai.com/en/docs/new-api",
-  models: Object.keys(VIDEO_MODELS),
-  baseUrl: "https://api.haryai.com",
-  upstreams: ["vendor", "new_api"],
-  fetchMode: "per_task",
-  usageSchema: usageSchema(DEFAULT_PROFILE),
-  usageExamples: usageExamples(DEFAULT_PROFILE),
-  usageProfiles: Object.keys(VIDEO_MODELS).map(function (model) {
-    return { models: [model], schema: usageSchema(VIDEO_MODELS[model]), examples: usageExamples(VIDEO_MODELS[model]) };
-  }),
-  routes: [
-    { method: "POST", path: "/api/v3/contents/generations/tasks", type: "submit", decode: "createTask", render: "taskCreated" },
-    { method: "GET", path: "/api/v3/contents/generations/tasks/:task_id", type: "query", render: "taskStatus" },
+  "version": "1.0.0",
+  "author": {
+    "name": "HaryAI",
+    "url": "https://haryai.com"
+  },
+  "website": "https://haryai.com/en/docs/new-api",
+  "models": [
+    "doubao-seedance-2-5-260628",
+    "dreamina-seedance-2-5-260628",
+    "doubao-seedance-2-5-flash-261115",
+    "dreamina-seedance-2-5-flash-261115"
   ],
-  protocols: [{ name: "openai_video", models: Object.keys(VIDEO_MODELS) }],
+  "baseUrl": "https://api.haryai.com",
+  "upstreams": [
+    "vendor",
+    "new_api"
+  ],
+  "fetchMode": "per_task",
+  "usageSchema": {
+    "tokens": {
+      "type": "number",
+      "unit": "token",
+      "description": {
+        "en": "Billing token unit price",
+        "zh": "计费 Token 单价"
+      }
+    },
+    "resolution": {
+      "enum": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "enumLabels": {
+        "480p": {
+          "en": "480p",
+          "zh": "480p"
+        },
+        "720p": {
+          "en": "720p",
+          "zh": "720p"
+        },
+        "1080p": {
+          "en": "1080p",
+          "zh": "1080p"
+        }
+      },
+      "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+      }
+    },
+    "video_input": {
+      "enum": [
+        "none",
+        "video"
+      ],
+      "enumLabels": {
+        "none": {
+          "en": "No reference video",
+          "zh": "无参考视频"
+        },
+        "video": {
+          "en": "With reference video",
+          "zh": "有参考视频"
+        }
+      },
+      "description": {
+        "en": "Reference video input",
+        "zh": "参考视频输入"
+      }
+    }
+  },
+  "usageExamples": [
+    {
+      "label": "480p 5s",
+      "facts": {
+        "tokens": 48037.5,
+        "resolution": "480p",
+        "video_input": "none"
+      }
+    },
+    {
+      "label": "720p 5s",
+      "facts": {
+        "tokens": 108000,
+        "resolution": "720p",
+        "video_input": "none"
+      }
+    },
+    {
+      "label": "1080p 5s",
+      "facts": {
+        "tokens": 243000,
+        "resolution": "1080p",
+        "video_input": "none"
+      }
+    }
+  ],
+  "usageProfiles": [
+    {
+      "models": [
+        "doubao-seedance-2-5-260628"
+      ],
+      "schema": {
+        "tokens": {
+          "type": "number",
+          "unit": "token",
+          "description": {
+            "en": "Billing token unit price",
+            "zh": "计费 Token 单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "enumLabels": {
+            "480p": {
+              "en": "480p",
+              "zh": "480p"
+            },
+            "720p": {
+              "en": "720p",
+              "zh": "720p"
+            },
+            "1080p": {
+              "en": "1080p",
+              "zh": "1080p"
+            }
+          },
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        },
+        "video_input": {
+          "enum": [
+            "none",
+            "video"
+          ],
+          "enumLabels": {
+            "none": {
+              "en": "No reference video",
+              "zh": "无参考视频"
+            },
+            "video": {
+              "en": "With reference video",
+              "zh": "有参考视频"
+            }
+          },
+          "description": {
+            "en": "Reference video input",
+            "zh": "参考视频输入"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "480p 5s",
+          "facts": {
+            "tokens": 48037.5,
+            "resolution": "480p",
+            "video_input": "none"
+          }
+        },
+        {
+          "label": "720p 5s",
+          "facts": {
+            "tokens": 108000,
+            "resolution": "720p",
+            "video_input": "none"
+          }
+        },
+        {
+          "label": "1080p 5s",
+          "facts": {
+            "tokens": 243000,
+            "resolution": "1080p",
+            "video_input": "none"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "dreamina-seedance-2-5-260628"
+      ],
+      "schema": {
+        "tokens": {
+          "type": "number",
+          "unit": "token",
+          "description": {
+            "en": "Billing token unit price",
+            "zh": "计费 Token 单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "enumLabels": {
+            "480p": {
+              "en": "480p",
+              "zh": "480p"
+            },
+            "720p": {
+              "en": "720p",
+              "zh": "720p"
+            },
+            "1080p": {
+              "en": "1080p",
+              "zh": "1080p"
+            }
+          },
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        },
+        "video_input": {
+          "enum": [
+            "none",
+            "video"
+          ],
+          "enumLabels": {
+            "none": {
+              "en": "No reference video",
+              "zh": "无参考视频"
+            },
+            "video": {
+              "en": "With reference video",
+              "zh": "有参考视频"
+            }
+          },
+          "description": {
+            "en": "Reference video input",
+            "zh": "参考视频输入"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "480p 5s",
+          "facts": {
+            "tokens": 48037.5,
+            "resolution": "480p",
+            "video_input": "none"
+          }
+        },
+        {
+          "label": "720p 5s",
+          "facts": {
+            "tokens": 108000,
+            "resolution": "720p",
+            "video_input": "none"
+          }
+        },
+        {
+          "label": "1080p 5s",
+          "facts": {
+            "tokens": 243000,
+            "resolution": "1080p",
+            "video_input": "none"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "doubao-seedance-2-5-flash-261115"
+      ],
+      "schema": {
+        "tokens": {
+          "type": "number",
+          "unit": "token",
+          "description": {
+            "en": "Billing token unit price",
+            "zh": "计费 Token 单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480p",
+            "720p"
+          ],
+          "enumLabels": {
+            "480p": {
+              "en": "480p",
+              "zh": "480p"
+            },
+            "720p": {
+              "en": "720p",
+              "zh": "720p"
+            }
+          },
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        },
+        "video_input": {
+          "enum": [
+            "none",
+            "video"
+          ],
+          "enumLabels": {
+            "none": {
+              "en": "No reference video",
+              "zh": "无参考视频"
+            },
+            "video": {
+              "en": "With reference video",
+              "zh": "有参考视频"
+            }
+          },
+          "description": {
+            "en": "Reference video input",
+            "zh": "参考视频输入"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "480p 5s",
+          "facts": {
+            "tokens": 48037.5,
+            "resolution": "480p",
+            "video_input": "none"
+          }
+        },
+        {
+          "label": "720p 5s",
+          "facts": {
+            "tokens": 108000,
+            "resolution": "720p",
+            "video_input": "none"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "dreamina-seedance-2-5-flash-261115"
+      ],
+      "schema": {
+        "tokens": {
+          "type": "number",
+          "unit": "token",
+          "description": {
+            "en": "Billing token unit price",
+            "zh": "计费 Token 单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480p",
+            "720p"
+          ],
+          "enumLabels": {
+            "480p": {
+              "en": "480p",
+              "zh": "480p"
+            },
+            "720p": {
+              "en": "720p",
+              "zh": "720p"
+            }
+          },
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        },
+        "video_input": {
+          "enum": [
+            "none",
+            "video"
+          ],
+          "enumLabels": {
+            "none": {
+              "en": "No reference video",
+              "zh": "无参考视频"
+            },
+            "video": {
+              "en": "With reference video",
+              "zh": "有参考视频"
+            }
+          },
+          "description": {
+            "en": "Reference video input",
+            "zh": "参考视频输入"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "480p 5s",
+          "facts": {
+            "tokens": 48037.5,
+            "resolution": "480p",
+            "video_input": "none"
+          }
+        },
+        {
+          "label": "720p 5s",
+          "facts": {
+            "tokens": 108000,
+            "resolution": "720p",
+            "video_input": "none"
+          }
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/v3/contents/generations/tasks",
+      "type": "submit",
+      "decode": "createTask",
+      "render": "taskCreated"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/contents/generations/tasks/:task_id",
+      "type": "query",
+      "render": "taskStatus"
+    }
+  ],
+  "protocols": [
+    {
+      "name": "openai_video",
+      "models": [
+        "doubao-seedance-2-5-260628",
+        "dreamina-seedance-2-5-260628",
+        "doubao-seedance-2-5-flash-261115",
+        "dreamina-seedance-2-5-flash-261115"
+      ]
+    }
+  ]
 };
+// </meta>
 
 function trimmed(value) {
   return String(value || "").trim();
