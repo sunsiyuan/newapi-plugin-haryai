@@ -1,12 +1,18 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.0.0"
+version: "1.1.0"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.1.0]
+
+### Added
+
+- Seedance 2.0, 2.0 Fast and 2.0 mini, each also as Unlock: 480p and 720p (2.0 also 1080p), 4 to 15 seconds.
 
 ## [1.0.0]
 

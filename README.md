@@ -4,7 +4,7 @@ translations:
 ---
 # HaryAI
 
-Seedance video from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock. The Unlock models have fewer content limits. Clients call Volcengine Ark's own video API or OpenAI's, unchanged.
+Seedance video from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock. The Unlock models have fewer content limits. Clients call Volcengine Ark's own video API or OpenAI's, unchanged.
 
 ## Channel setup
 
@@ -19,7 +19,7 @@ A **Task Plugin** channel bound to HaryAI works too, for video only. Leave its A
 
 | Endpoint | Models |
 | --- | --- |
-| `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-5-260628`, `dreamina-seedance-2-5-260628`, `doubao-seedance-2-5-flash-261115`, `dreamina-seedance-2-5-flash-261115` |
+| `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-5-260628`, `dreamina-seedance-2-5-260628`, `doubao-seedance-2-5-flash-261115`, `dreamina-seedance-2-5-flash-261115`, `doubao-seedance-2-0-260128`, `dreamina-seedance-2-0-260128`, `doubao-seedance-2-0-fast-260128`, `dreamina-seedance-2-0-fast-260128`, `doubao-seedance-2-0-mini-260615`, `dreamina-seedance-2-0-mini-260615` |
 | `POST /v1/videos` | the same |
 
 Clients poll `GET /api/v3/contents/generations/tasks/{task_id}` (or `GET /v1/videos/{video_id}`) and download the video from your gateway.
@@ -36,6 +36,12 @@ Each model's official price as a billing expression: open the model's **Pricing*
 | `dreamina-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 11.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.4 / 1000000) : tier("base", u("tokens") * 10.7 / 1000000)` |
 | `doubao-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.3 / 1000000) : tier("base", u("tokens") * 7 / 1000000)` |
 | `dreamina-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.3 / 1000000) : tier("base", u("tokens") * 7 / 1000000)` |
+| `doubao-seedance-2-0-260128` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 4.7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 7.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.3 / 1000000) : tier("base", u("tokens") * 7 / 1000000)` |
+| `dreamina-seedance-2-0-260128` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 4.7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 7.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.3 / 1000000) : tier("base", u("tokens") * 7 / 1000000)` |
+| `doubao-seedance-2-0-fast-260128` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 3.3 / 1000000) : tier("base", u("tokens") * 5.6 / 1000000)` |
+| `dreamina-seedance-2-0-fast-260128` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 3.3 / 1000000) : tier("base", u("tokens") * 5.6 / 1000000)` |
+| `doubao-seedance-2-0-mini-260615` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 2.1 / 1000000) : tier("base", u("tokens") * 3.5 / 1000000)` |
+| `dreamina-seedance-2-0-mini-260615` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 2.1 / 1000000) : tier("base", u("tokens") * 3.5 / 1000000)` |
 
 ## Example
 
