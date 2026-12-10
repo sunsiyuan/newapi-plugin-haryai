@@ -3,7 +3,7 @@ locale: zh-CN
 ---
 # HaryAI
 
-在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频模型，价格低于官方价：Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、HappyWan。Unlock 型号的内容限制更少。客户端按各家原生的视频接口（Seedance 用火山方舟的，HappyWan 用阿里云百炼的）或 OpenAI 的视频接口调用，不需要改。
+在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频模型，价格低于官方价：Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、HappyWan。Unlock 型号的内容限制更少。客户端按各家原生的视频接口（Seedance 用火山方舟的，HappyWan 用阿里云百炼的）调用，不需要改。
 
 ## 渠道设置
 
@@ -20,9 +20,8 @@ locale: zh-CN
 | --- | --- |
 | `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-5-260628`、`dreamina-seedance-2-5-260628`、`doubao-seedance-2-5-flash-261115`、`dreamina-seedance-2-5-flash-261115`、`doubao-seedance-2-0-260128`、`dreamina-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128`、`dreamina-seedance-2-0-fast-260128`、`doubao-seedance-2-0-mini-260615`、`dreamina-seedance-2-0-mini-260615` |
 | `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan` |
-| `POST /v1/videos` | 以上全部 |
 
-客户端轮询 `GET /api/v3/contents/generations/tasks/{task_id}`（Seedance）、`GET /api/v1/tasks/{task_id}`（HappyWan）或 `GET /v1/videos/{video_id}`，从你的网关下载视频。
+客户端轮询 `GET /api/v3/contents/generations/tasks/{task_id}`（Seedance）或 `GET /api/v1/tasks/{task_id}`（HappyWan），从你的网关下载视频。
 
 ## 计费
 
@@ -66,6 +65,6 @@ curl https://your-gateway.example.com/api/v1/services/aigc/video-generation/vide
 
 - 不支持 `callback_url`，请轮询任务。
 - 只有 Seedance 2.5 支持 Draft 模式（`"draft": true`）。
-- HappyWan 必须写提示词，带参考素材时也一样；参考素材以 URL 形式放在 `input.media` 里（走 `/v1/videos` 时放在 `metadata.input.media`）。
+- HappyWan 必须写提示词，带参考素材时也一样；参考素材以 URL 形式放在 `input.media` 里。
 - HaryAI 只保留生成好的视频 24 小时，请在这之前从你的网关下载。
 - 需要 New API v1.0.0-rc.48 或更高版本。

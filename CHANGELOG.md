@@ -1,12 +1,18 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.2.0"
+version: "1.2.1"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.2.1]
+
+### Removed
+
+- OpenAI's video format (`POST /v1/videos`, `GET /v1/videos/{video_id}` and its content): OpenAI has retired that API. Clients call each vendor's own video API, Volcengine Ark's for Seedance and Alibaba's for HappyWan. A request reaching the plugin from any other route, such as New API's `/v1/video/generations`, is refused before anything is held.
 
 ## [1.2.0]
 

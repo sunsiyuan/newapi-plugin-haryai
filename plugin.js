@@ -1,10 +1,9 @@
 // HaryAI for New API: Seedance and HappyWan video from HaryAI
 // (https://haryai.com) on a New API gateway. HaryAI answers each model in its
 // vendor's own format: Seedance in Volcengine Ark's, HappyWan in Alibaba's
-// (DashScope). The gateway's clients send that body (or OpenAI's video
-// request) and get the vendor's task back; this driver passes the body
-// through to https://api.haryai.com (/api/v3 for Ark, /api/v1 for DashScope)
-// and reads the answer.
+// (DashScope). The gateway's clients send that body and get the vendor's
+// task back; this driver passes the body through to https://api.haryai.com
+// (/api/v3 for Ark, /api/v1 for DashScope) and reads the answer.
 //
 // Bind it to a New API channel (type 60, Upstream task plugins) whose base
 // URL is https://api.haryai.com and whose key is a HaryAI API key, or to a
@@ -49,10 +48,10 @@ export const meta = {
   "key": "sunsiyuan_haryai",
   "name": "HaryAI",
   "description": {
-    "en": "HaryAI's Seedance and HappyWan video in Ark's, Alibaba's and OpenAI's formats",
-    "zh": "HaryAI 的 Seedance 和 HappyWan 视频，火山方舟、阿里云百炼和 OpenAI 接口"
+    "en": "HaryAI's Seedance and HappyWan video in Ark's and Alibaba's formats",
+    "zh": "HaryAI 的 Seedance 和 HappyWan 视频，火山方舟和阿里云百炼接口"
   },
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": {
     "name": "HaryAI",
     "url": "https://haryai.com"
@@ -1032,24 +1031,6 @@ export const meta = {
       "type": "query",
       "render": "videoTaskStatus"
     }
-  ],
-  "protocols": [
-    {
-      "name": "openai_video",
-      "models": [
-        "doubao-seedance-2-5-260628",
-        "dreamina-seedance-2-5-260628",
-        "doubao-seedance-2-5-flash-261115",
-        "dreamina-seedance-2-5-flash-261115",
-        "doubao-seedance-2-0-260128",
-        "dreamina-seedance-2-0-260128",
-        "doubao-seedance-2-0-fast-260128",
-        "dreamina-seedance-2-0-fast-260128",
-        "doubao-seedance-2-0-mini-260615",
-        "dreamina-seedance-2-0-mini-260615",
-        "happywan"
-      ]
-    }
   ]
 };
 // </meta>
@@ -1090,9 +1071,9 @@ function normalizeResolution(value) {
 // highest tier; completion overlays the delivered one.
 function videoResolution(ctx) {
   const req = ctx.requestBody || {};
-  const body = req.vendorBody || req.metadata || {};
+  const body = req.vendorBody || {};
   const profile = profileOf(ctx);
-  const resolution = normalizeResolution(body.resolution || req.size);
+  const resolution = normalizeResolution(body.resolution);
   if (!resolution) return profile.resolutions[profile.resolutions.length - 1];
   if (!profile.resolutions.includes(resolution))
     throw new Error(trimmed(ctx.model || ctx.upstreamModel) + " resolution must be one of " + profile.resolutions.join(", "));
@@ -1184,11 +1165,10 @@ const ERROR_CODES = {
 };
 
 // ── HappyWan, in Alibaba's format (DashScope) ──────────────────────────────
-// Clients send DashScope's body to the video-synthesis path (or OpenAI's video
-// request) and poll /api/v1/tasks/{task_id}; HaryAI serves the same paths,
-// checks the same limits and answers in DashScope's shape. The request is
-// checked here first, so a request HaryAI would refuse is refused before
-// anything is reserved.
+// Clients send DashScope's body to the video-synthesis path and poll
+// /api/v1/tasks/{task_id}; HaryAI serves the same paths, checks the same
+// limits and answers in DashScope's shape. The request is checked here first,
+// so a request HaryAI would refuse is refused before anything is reserved.
 
 const DASHSCOPE_SUBMIT_PATH = "/api/v1/services/aigc/video-generation/video-synthesis";
 const DASHSCOPE_PATH = /\/api\/v1\/(services|tasks)\//;
@@ -1225,15 +1205,16 @@ function isDashScopeData(data) {
   return isObject(data) && isObject(data.output);
 }
 
-// Whether the request runs in DashScope's format. A body decoded for one
-// format never reaches the other's model (a channel mapping one onto the
-// other): such a request is refused.
+// Whether the request runs in DashScope's format. Each model takes only its
+// vendor's own body, decoded on that vendor's route: a body decoded for the
+// other format (a channel mapping one onto the other) or a request from
+// another route (the host's /v1/video/generations) is refused.
 function isDashScopeRequest(ctx) {
   const req = ctx.requestBody || {};
   const model = dashscopeModelOf(ctx);
   const named = trimmed(ctx.upstreamModel || ctx.model || req.model);
-  if (model && req.vendorBody) throw new Error(model + " takes Alibaba's format: POST " + DASHSCOPE_SUBMIT_PATH);
-  if (!model && req.format === "dashscope") throw new Error(named + " takes Volcengine Ark's format: POST /api/v3/contents/generations/tasks");
+  if (model && req.format !== "dashscope") throw new Error(model + " takes Alibaba's format: POST " + DASHSCOPE_SUBMIT_PATH);
+  if (!model && !req.vendorBody) throw new Error(named + " takes Volcengine Ark's format: POST /api/v3/contents/generations/tasks");
   return Boolean(model);
 }
 
@@ -1259,8 +1240,9 @@ function dashscopeResolution(value) {
   return resolution;
 }
 
-// OpenAI's size, any WIDTHxHEIGHT: the tier from the short side (1000 and up
-// 1080P, 640 and up 720P, else 480P) and the nearest of the model's ratios.
+// Alibaba's size, WIDTH*HEIGHT (or WIDTHxHEIGHT): the tier from the short
+// side (1000 and up 1080P, 640 and up 720P, else 480P) and the nearest of the
+// model's ratios.
 const DASHSCOPE_SIZE_RATIOS = { "16:9": 16 / 9, "9:16": 9 / 16, "1:1": 1, "4:3": 4 / 3, "3:4": 3 / 4, "21:9": 21 / 9 };
 function dashscopeSize(value) {
   const size = trimmed(value).replace(/x/i, "*");
@@ -1365,7 +1347,7 @@ function dashscopeBody(ctx) {
   if (parameters.seed != null && (!Number.isInteger(parameters.seed) || parameters.seed < -1 || parameters.seed > 2147483647))
     throw new Error("seed must be an integer between -1 and 2147483647");
 
-  const sizeValue = nativeParameters.size ?? req.size;
+  const sizeValue = nativeParameters.size;
   const size = sizeValue == null || sizeValue === "" ? {} : dashscopeSize(sizeValue);
   const resolution = dashscopeResolution(parameters.resolution ?? size.resolution ?? profile.resolutions[profile.resolutions.length - 1]);
   const ratio = parameters.ratio ?? size.ratio ?? "adaptive";
@@ -1543,49 +1525,6 @@ function dashscopeNativeIntent(ctx) {
   return { kind: "submit", model: model, action: dashscopeAction(requestBody), requestBody: dashscopeNormalize(requestBody) };
 }
 
-// OpenAI's video request for a DashScope model: Alibaba's fields in
-// metadata.input and metadata.parameters, references as URLs.
-function dashscopeOpenAIIntent(ctx) {
-  let req;
-  if (ctx.body && ctx.body.kind === "json") req = ctx.body.value;
-  else if (ctx.body && ctx.body.kind === "multipart") {
-    if ((ctx.body.files || []).length) throw new Error(dashscopeModelOf(ctx) + " takes references as URLs: put them in metadata.input.media");
-    const fields = ctx.body.fields || {};
-    req = {};
-    for (const name of Object.keys(fields)) {
-      if (name === "images") {
-        req.images = fields[name] || [];
-        continue;
-      }
-      if ((fields[name] || []).length > 1) throw new Error(name + " must be provided once");
-      req[name] = fields[name][0];
-    }
-    if (req.metadata !== undefined) {
-      let parsed;
-      try {
-        parsed = JSON.parse(req.metadata);
-      } catch (e) {
-        throw new Error("metadata must be a JSON object string");
-      }
-      if (!isObject(parsed)) throw new Error("metadata must be a JSON object string");
-      req.metadata = parsed;
-    }
-    if (req.seconds !== undefined) req.seconds = Number(req.seconds);
-    else if (req.duration !== undefined) req.seconds = Number(req.duration);
-    if (req.duration !== undefined) req.duration = Number(req.duration);
-    if (req.seed !== undefined) req.seed = Number(req.seed);
-    for (const key of ["prompt_extend", "watermark", "audio", "auto_duration"]) {
-      if (req[key] === undefined) continue;
-      if (req[key] !== "true" && req[key] !== "false") throw new Error(key + " must be true or false");
-      req[key] = req[key] === "true";
-    }
-  } else throw new Error("JSON or multipart body required");
-  if (!isObject(req)) throw new Error("request body must be an object");
-  if (req.images !== undefined && !Array.isArray(req.images)) throw new Error("images must be an array");
-  const requestBody = dashscopeNormalize(Object.assign({}, req, { model: ctx.model }));
-  return { kind: "submit", model: ctx.model, action: dashscopeAction(requestBody), requestBody: requestBody };
-}
-
 export const native = {
   // Ark's own body. A callback_url would reach HaryAI's task ids, which this
   // gateway never hands out; a draft_task names this gateway's task id,
@@ -1632,24 +1571,7 @@ export function buildSubmitRequest(ctx) {
   if (isDashScopeRequest(ctx)) return dashscopeSubmit(ctx);
   const req = ctx.requestBody;
   videoResolution(ctx);
-  let body;
-  if (req.vendorBody) {
-    body = Object.assign({}, req.vendorBody);
-  } else {
-    // OpenAI's video request mapped onto Ark's fields.
-    const metadata = req.metadata || {};
-    body = Object.assign({ content: [] }, metadata);
-    const images = Array.isArray(req.images) ? req.images : [];
-    const content = images.map((item) =>
-      typeof item === "string"
-        ? { type: "image_url", image_url: { url: item }, role: "reference_image" }
-        : { type: "image_url", image_url: { url: item.url }, role: item.role });
-    body.content = content.concat((Array.isArray(body.content) ? body.content : []).filter((item) => item && item.type !== "text"));
-    if (trimmed(req.prompt) || !body.content.length) body.content.push({ type: "text", text: req.prompt || "" });
-    const seconds = Number.parseInt(req.seconds || "", 10);
-    if (seconds > 0 || seconds === -1) body.duration = seconds;
-    if (!body.resolution && req.size) body.resolution = normalizeResolution(req.size);
-  }
+  const body = Object.assign({}, req.vendorBody);
   body.model = ctx.upstreamModel || req.model;
   checkDraft(ctx, body);
   const draftIds = draftTaskIds(body.content);
@@ -1677,12 +1599,12 @@ export function parseSubmitResponse(ctx, resp) {
 export function extractUsage(ctx) {
   if (isDashScopeRequest(ctx)) return dashscopeUsage(ctx);
   const req = ctx.requestBody || {};
-  const body = req.vendorBody || req.metadata || {};
+  const body = req.vendorBody || {};
   if (ctx.usagePurpose === "billing_ratios") return null;
   const profile = profileOf(ctx);
   // A missing duration or -1 (the model picks) reserves the longest one.
   const draftIds = draftTaskIds(body.content);
-  const stated = draftIds.length ? originDraft(ctx, draftIds[0]).duration : req.seconds || req.duration || body.duration;
+  const stated = draftIds.length ? originDraft(ctx, draftIds[0]).duration : body.duration;
   let seconds = typeof stated === "number" || typeof stated === "string" ? Number(stated) : 0;
   if (!Number.isFinite(seconds) || seconds <= 0) seconds = profile.maxDuration;
   seconds = Math.min(seconds, 3600);
@@ -1752,105 +1674,3 @@ export function extractUsageOnComplete(task, taskResult, body) {
   if (profileOf(task).resolutions.includes(resolution)) facts.resolution = resolution;
   return facts;
 }
-
-// OpenAI's video object; the host serves the video at
-// /v1/videos/{id}/content from listArtifacts.
-function openaiVideo(task) {
-  const statusMap = { NOT_START: "queued", SUBMITTED: "queued", QUEUED: "queued", IN_PROGRESS: "in_progress", SUCCESS: "completed", FAILURE: "failed" };
-  const out = {
-    id: task.task_id,
-    object: "video",
-    model: task.properties ? task.properties.origin_model_name || "" : "",
-    status: statusMap[task.status] || "queued",
-    progress: Number(String(task.progress || "0").replace("%", "")),
-    created_at: task.created_at,
-    completed_at: task.updated_at,
-  };
-  if (task.status === "FAILURE") {
-    const ark = isObject(task.data) ? task.data : {};
-    const error = isObject(ark.error) ? ark.error : {};
-    out.error = { message: error.message || task.fail_reason || "task failed", code: error.code || "" };
-  }
-  return out;
-}
-
-const IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", bmp: "image/bmp" };
-
-// Uploaded files of an OpenAI video request: input_reference, and the
-// first_frame / last_frame / image[] fields some clients send. Images go to
-// HaryAI as data URLs (file placeholders the host fills in); reference videos
-// and audio go only as URLs. Some clients repeat every image in an "images"
-// field too, which is then ignored.
-function uploadedImages(files) {
-  const named = files.filter((f) => f.field !== "images");
-  const chosen = named.length ? named : files;
-  return chosen.map((f) => {
-    const ext = String(f.filename || "").split(".").pop().toLowerCase();
-    const mime = String(f.mimeType || "").startsWith("image/") ? f.mimeType : IMAGE_TYPES[ext];
-    if (!mime) throw new Error("upload images only; send reference videos and audio as URLs in metadata.content");
-    const role = f.field === "first_frame" || f.field === "last_frame" ? f.field : "reference_image";
-    return { url: { __fileRef: f.ref, encoding: "dataUrl", mimeType: mime }, role: role };
-  });
-}
-
-function openaiVideoRequest(req, uploads) {
-  const seconds = req.seconds === undefined ? req.duration : req.seconds;
-  if (seconds !== undefined && Number(seconds) !== -1 && (!Number.isFinite(Number(seconds)) || Number(seconds) <= 0 || Number(seconds) > 3600))
-    throw new Error("seconds must be -1 or between 1 and 3600");
-  const images = [];
-  for (const value of [req.input_reference, req.image].concat(Array.isArray(req.images) ? req.images : [])) {
-    if (typeof value === "string" && trimmed(value)) images.push(trimmed(value));
-  }
-  for (const role of ["first_frame", "last_frame"]) {
-    if (typeof req[role] === "string" && trimmed(req[role])) images.push({ url: trimmed(req[role]), role: role });
-  }
-  const all = images.concat(uploads || []);
-  const roles = all.map((item) => (typeof item === "string" ? "reference_image" : item.role));
-  if (roles.includes("reference_image") && roles.some((r) => r !== "reference_image"))
-    throw new Error("use a first and last frame or reference images, not both");
-  const request = { prompt: trimmed(req.prompt), images: all };
-  if (seconds !== undefined) request.seconds = Number(seconds);
-  if (trimmed(req.size)) request.size = trimmed(req.size);
-  if (isObject(req.metadata)) request.metadata = req.metadata;
-  return request;
-}
-
-export const protocols = {
-  openai_video: {
-    decodeRequest: function (ctx) {
-      if (dashscopeModelOf(ctx)) return dashscopeOpenAIIntent(ctx);
-      let req;
-      if (ctx.body && ctx.body.kind === "json") {
-        if (!isObject(ctx.body.value)) throw new Error("JSON object required");
-        req = ctx.body.value;
-      } else if (ctx.body && ctx.body.kind === "multipart") {
-        req = {};
-        const fields = ctx.body.fields || {};
-        for (const name of Object.keys(fields)) {
-          if ((fields[name] || []).length > 1) throw new Error(name + " must be provided once");
-          req[name] = fields[name][0];
-        }
-        if (req.metadata !== undefined) {
-          try {
-            req.metadata = JSON.parse(req.metadata);
-          } catch (e) {
-            throw new Error("metadata must be a JSON object string");
-          }
-        }
-      } else {
-        throw new Error("JSON or multipart body required");
-      }
-      const uploads = ctx.body.kind === "multipart" ? uploadedImages(ctx.body.files || []) : [];
-      const request = Object.assign(openaiVideoRequest(req, uploads), { model: ctx.model });
-      return { kind: "submit", model: ctx.model, action: request.images.length ? "image_to_video" : "text_to_video", requestBody: request };
-    },
-    render: function (ctx, task) {
-      const out = openaiVideo(task);
-      // Alibaba's failed task names its error in output.code and output.message.
-      const output = isDashScopeData(task.data) ? task.data.output : null;
-      if (out.error && output && (trimmed(output.code) || trimmed(output.message)))
-        out.error = { message: trimmed(output.message) || out.error.message, code: trimmed(output.code) };
-      return out;
-    },
-  },
-};

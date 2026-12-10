@@ -1,10 +1,16 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.2.0"
+version: "1.2.1"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.2.1]
+
+### Removed
+
+- 去掉 OpenAI 的视频接口（`POST /v1/videos`、`GET /v1/videos/{video_id}` 和下载视频的地址）：OpenAI 已经停用了这个接口。客户端改用各家原生的视频接口，Seedance 用火山方舟的，HappyWan 用阿里云百炼的。从其他路由（比如 New API 的 `/v1/video/generations`）进来的请求也会被拒绝，不会预扣额度。
 
 ## [1.2.0]
 

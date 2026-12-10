@@ -4,7 +4,7 @@ translations:
 ---
 # HaryAI
 
-Video from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock, HappyWan. The Unlock models have fewer content limits. Clients call each vendor's own video API (Volcengine Ark's for Seedance, Alibaba's for HappyWan) or OpenAI's, unchanged.
+Video from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock, HappyWan. The Unlock models have fewer content limits. Clients call each vendor's own video API (Volcengine Ark's for Seedance, Alibaba's for HappyWan), unchanged.
 
 ## Channel setup
 
@@ -21,9 +21,8 @@ A **Task Plugin** channel bound to HaryAI works too, for video only. Leave its A
 | --- | --- |
 | `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-5-260628`, `dreamina-seedance-2-5-260628`, `doubao-seedance-2-5-flash-261115`, `dreamina-seedance-2-5-flash-261115`, `doubao-seedance-2-0-260128`, `dreamina-seedance-2-0-260128`, `doubao-seedance-2-0-fast-260128`, `dreamina-seedance-2-0-fast-260128`, `doubao-seedance-2-0-mini-260615`, `dreamina-seedance-2-0-mini-260615` |
 | `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan` |
-| `POST /v1/videos` | all of them |
 
-Clients poll `GET /api/v3/contents/generations/tasks/{task_id}` (Seedance), `GET /api/v1/tasks/{task_id}` (HappyWan) or `GET /v1/videos/{video_id}` and download the video from your gateway.
+Clients poll `GET /api/v3/contents/generations/tasks/{task_id}` (Seedance) or `GET /api/v1/tasks/{task_id}` (HappyWan) and download the video from your gateway.
 
 ## Billing
 
@@ -67,6 +66,6 @@ curl https://your-gateway.example.com/api/v1/services/aigc/video-generation/vide
 
 - `callback_url` is refused: poll the task instead.
 - Draft mode (`"draft": true`) is on Seedance 2.5 only.
-- HappyWan needs a prompt, also with references, and takes references as URLs in `input.media` (on `/v1/videos`, `metadata.input.media`).
+- HappyWan needs a prompt, also with references, and takes references as URLs in `input.media`.
 - HaryAI keeps a finished video for 24 hours. Download it from your gateway before then.
 - Needs New API v1.0.0-rc.48 or later.
