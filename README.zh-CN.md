@@ -3,7 +3,7 @@ locale: zh-CN
 ---
 # HaryAI
 
-在你的 New API 里接入 [HaryAI](https://haryai.com) 的 Seedance 视频，价格低于官方价：Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock。Unlock 型号的内容限制更少。客户端按火山方舟原生的视频接口或 OpenAI 的视频接口调用，不需要改。
+在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频模型，价格低于官方价：Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、HappyWan。Unlock 型号的内容限制更少。客户端按各家原生的视频接口（Seedance 用火山方舟的，HappyWan 用阿里云百炼的）或 OpenAI 的视频接口调用，不需要改。
 
 ## 渠道设置
 
@@ -19,13 +19,16 @@ locale: zh-CN
 | 接口 | 模型 |
 | --- | --- |
 | `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-5-260628`、`dreamina-seedance-2-5-260628`、`doubao-seedance-2-5-flash-261115`、`dreamina-seedance-2-5-flash-261115`、`doubao-seedance-2-0-260128`、`dreamina-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128`、`dreamina-seedance-2-0-fast-260128`、`doubao-seedance-2-0-mini-260615`、`dreamina-seedance-2-0-mini-260615` |
-| `POST /v1/videos` | 同上 |
+| `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan` |
+| `POST /v1/videos` | 以上全部 |
 
-客户端轮询 `GET /api/v3/contents/generations/tasks/{task_id}`（或 `GET /v1/videos/{video_id}`），从你的网关下载视频。
+客户端轮询 `GET /api/v3/contents/generations/tasks/{task_id}`（Seedance）、`GET /api/v1/tasks/{task_id}`（HappyWan）或 `GET /v1/videos/{video_id}`，从你的网关下载视频。
 
 ## 计费
 
-价格表有三个字段：`tokens` 是 Seedance 的计费 token，提交时按请求的时长和分辨率预估，完成后按实际数量结算；`resolution` 是输出分辨率；`video_input` 表示请求里有没有参考视频，有参考视频时 Seedance 的单价更低。
+Seedance 的价格表有三个字段：`tokens` 是 Seedance 的计费 token，提交时按请求的时长和分辨率预估，完成后按实际数量结算；`resolution` 是输出分辨率；`video_input` 表示请求里有没有参考视频，有参考视频时 Seedance 的单价更低。
+
+HappyWan 的价格表有两个字段：`seconds` 是生成视频的秒数加上参考视频的秒数，提交时按请求的时长预估（-1 按 45 秒算，带参考视频时再加 45 秒），完成后按 HaryAI 报回的秒数结算；`resolution` 是输出分辨率（480P、720P、1080P）。
 
 下面是每个型号的官方价，写成了计费表达式：在 New API 里打开这个模型的 **定价**，编辑器模式选择 **表达式编辑器**，粘贴后保存。这样你就按官方价卖，HaryAI 给你的折扣就是你的利润；想卖得更便宜，就把里面的单价改小。图片模型的价格和带截图的步骤见 [haryai.com/zh/docs/new-api](https://haryai.com/zh/docs/new-api)。
 
@@ -41,6 +44,7 @@ locale: zh-CN
 | `dreamina-seedance-2-0-fast-260128` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 3.3 / 1000000) : tier("base", u("tokens") * 5.6 / 1000000)` |
 | `doubao-seedance-2-0-mini-260615` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 2.1 / 1000000) : tier("base", u("tokens") * 3.5 / 1000000)` |
 | `dreamina-seedance-2-0-mini-260615` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 2.1 / 1000000) : tier("base", u("tokens") * 3.5 / 1000000)` |
+| `happywan` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
 
 ## 示例
 
@@ -51,9 +55,17 @@ curl https://your-gateway.example.com/api/v3/contents/generations/tasks \
   -d '{"model": "doubao-seedance-2-5-flash-261115", "content": [{"type": "text", "text": "A cat on a windowsill"}], "duration": 5, "resolution": "480p"}'
 ```
 
+```bash
+curl https://your-gateway.example.com/api/v1/services/aigc/video-generation/video-synthesis \
+  -H "Authorization: Bearer sk-..." \
+  -H "Content-Type: application/json" \
+  -d '{"model": "happywan", "input": {"prompt": "A cat on a windowsill"}, "parameters": {"resolution": "720P", "duration": 5}}'
+```
+
 ## 限制
 
 - 不支持 `callback_url`，请轮询任务。
 - 只有 Seedance 2.5 支持 Draft 模式（`"draft": true`）。
+- HappyWan 必须写提示词，带参考素材时也一样；参考素材以 URL 形式放在 `input.media` 里（走 `/v1/videos` 时放在 `metadata.input.media`）。
 - HaryAI 只保留生成好的视频 24 小时，请在这之前从你的网关下载。
-- 需要 New API v1.0.0-rc.39 或更高版本。
+- 需要 New API v1.0.0-rc.48 或更高版本。

@@ -1,12 +1,19 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.1.0"
+version: "1.2.0"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.2.0]
+
+### Added
+
+- HappyWan (`happywan`), Alibaba's video model: 480P, 720P and 1080P, 2 to 45 seconds (or -1), from text, a first and last frame, or up to 50 reference images, 10 videos and 10 audio clips; it also edits and extends a video. Clients call Alibaba's own video API (`POST /api/v1/services/aigc/video-generation/video-synthesis`, then `GET /api/v1/tasks/{task_id}`) or OpenAI's (`POST /v1/videos`).
+- Price HappyWan on `seconds` (output plus any reference video) and `resolution` (the output resolution).
 
 ## [1.1.0]
 

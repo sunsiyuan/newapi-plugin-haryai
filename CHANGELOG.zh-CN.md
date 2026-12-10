@@ -1,10 +1,17 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.1.0"
+version: "1.2.0"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.2.0]
+
+### Added
+
+- 新增 HappyWan（`happywan`），阿里的视频模型：480P、720P 和 1080P，2 到 45 秒（或 -1），可以用文字、首尾帧，或最多 50 张参考图、10 段参考视频和 10 段参考音频生成，也能编辑和延长一段视频。客户端用阿里云百炼的视频接口（`POST /api/v1/services/aigc/video-generation/video-synthesis`，再 `GET /api/v1/tasks/{task_id}`）或 OpenAI 的视频接口（`POST /v1/videos`）调用。
+- HappyWan 按 `seconds`（生成的秒数加参考视频的秒数）和 `resolution`（输出分辨率）定价。
 
 ## [1.1.0]
 
