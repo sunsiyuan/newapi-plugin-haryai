@@ -1,10 +1,16 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.2.1"
+version: "1.2.2"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.2.2]
+
+### Changed
+
+- HappyWan 只接受阿里云 API 文档写明的字段：`input.prompt`、`input.media`，以及 `parameters` 里的 `reference_task_type`、`resolution`、`ratio`、`duration`、`audio`、`return_last_frame`、`output_format` 和 `watermark`。其他字段（比如 `negative_prompt`、`seed`、`prompt_extend`、`shot_type`、`template`）会在预扣额度之前被拒绝，错误信息里写明是哪个字段。阿里云旧版万相的字段名（`img_url`、`image_url`、`first_frame_url`、`last_frame_url`、`reference_images`、`video_url`、`audio_url`、`size`）仍然可以用，会转成 `media`、`resolution` 和 `ratio` 发出。
 
 ## [1.2.1]
 

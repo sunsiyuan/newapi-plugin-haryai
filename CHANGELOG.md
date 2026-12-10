@@ -1,12 +1,18 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.2.1"
+version: "1.2.2"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.2.2]
+
+### Changed
+
+- HappyWan takes only the fields Alibaba's API reference documents: `input.prompt`, `input.media`, and in `parameters` `reference_task_type`, `resolution`, `ratio`, `duration`, `audio`, `return_last_frame`, `output_format` and `watermark`. Any other field, such as `negative_prompt`, `seed`, `prompt_extend`, `shot_type` or `template`, is refused before anything is held, with a message naming it. Alibaba's older Wan field names (`img_url`, `image_url`, `first_frame_url`, `last_frame_url`, `reference_images`, `video_url`, `audio_url`, `size`) are still accepted and sent as `media`, `resolution` and `ratio`.
 
 ## [1.2.1]
 

@@ -51,7 +51,7 @@ export const meta = {
     "en": "HaryAI's Seedance and HappyWan video in Ark's and Alibaba's formats",
     "zh": "HaryAI 的 Seedance 和 HappyWan 视频，火山方舟和阿里云百炼接口"
   },
-  "version": "1.2.1",
+  "version": "1.2.2",
   "author": {
     "name": "HaryAI",
     "url": "https://haryai.com"
@@ -1258,30 +1258,17 @@ function dashscopeSize(value) {
   return { resolution: short >= 1000 ? "1080P" : short >= 640 ? "720P" : "480P", ratio: ratio };
 }
 
-function firstImage(req) {
-  if (trimmed(req.image)) return trimmed(req.image);
-  for (const image of req.images || []) if (trimmed(image)) return trimmed(image);
-  return trimmed(req.input_reference);
-}
-
-function secondImage(req) {
-  let count = 0;
-  for (const image of req.images || []) {
-    if (!trimmed(image)) continue;
-    count++;
-    if (count === 2) return trimmed(image);
-  }
-  return "";
-}
-
 function dashscopeAction(req) {
   const input = objectValue((req.metadata || {}).input, "metadata.input");
   for (const source of [req, input]) {
     if (
-      firstImage(source) ||
+      trimmed(source.image) ||
       trimmed(source.img_url) ||
       trimmed(source.image_url) ||
       trimmed(source.first_frame_url) ||
+      trimmed(source.video_url) ||
+      trimmed(source.audio_url) ||
+      (Array.isArray(source.reference_images) && source.reference_images.length) ||
       (Array.isArray(source.media) && source.media.length)
     )
       return "image_to_video";
@@ -1316,6 +1303,20 @@ function dashscopeNormalize(value) {
   return req;
 }
 
+// The fields a DashScope request may carry: only those HappyWan's API
+// reference documents (help.aliyun.com and alibabacloud.com, read
+// 2026-12-11): input prompt and media; parameters reference_task_type,
+// resolution, ratio, duration, audio, return_last_frame, output_format,
+// watermark. Wan 2.x's negative_prompt, seed, prompt_extend, shot_type and
+// template are not in it, so they are refused, as HaryAI refuses them.
+// DASHSCOPE_LEGACY_INPUT is Alibaba's older Wan 2.x input and size its older
+// parameter: they are translated into input.media, resolution and ratio.
+const DASHSCOPE_INPUT_FIELDS = ["prompt", "media"];
+const DASHSCOPE_LEGACY_INPUT = ["img_url", "image_url", "first_frame_url", "last_frame_url", "reference_images", "video_url", "audio_url"];
+const DASHSCOPE_PARAMETER_FIELDS = ["resolution", "ratio", "duration", "audio", "watermark", "reference_task_type", "return_last_frame", "output_format", "size"];
+const DASHSCOPE_OUTPUT_FORMATS = ["mp4", "mov"];
+const DASHSCOPE_DOCS = "; see https://haryai.com/docs/video#happywan";
+
 // The body HaryAI gets: {model, input, parameters}, as Alibaba documents it.
 function dashscopeBody(ctx) {
   const req = ctx.requestBody || {};
@@ -1324,28 +1325,25 @@ function dashscopeBody(ctx) {
   if (!profile) throw new Error("unsupported model: " + trimmed(ctx.upstreamModel || ctx.model));
   const metadata = objectValue(req.metadata, "metadata");
   if (metadata.model !== undefined && metadata.model !== model && metadata.model !== req.model) throw new Error("can't change model with metadata");
-  const input = {};
-  for (const key of ["prompt", "negative_prompt", "img_url", "image_url", "first_frame_url", "last_frame_url", "audio_url", "template", "media"]) {
-    if (req[key] !== undefined) input[key] = req[key];
-  }
-  const image = firstImage(req);
-  if (image && input.img_url === undefined) input.img_url = image;
-  Object.assign(input, objectValue(metadata.input, "metadata.input"));
+  const nativeInput = objectValue(metadata.input, "metadata.input");
   const nativeParameters = objectValue(metadata.parameters, "metadata.parameters");
-  // HappyWan doesn't rewrite prompts: prompt_extend is never sent.
-  const parameters = {};
-  for (const key of ["resolution", "ratio", "watermark", "audio", "seed", "shot_type"]) {
-    if (req[key] !== undefined) parameters[key] = req[key];
+  for (const key of Object.keys(nativeInput)) {
+    if (!DASHSCOPE_INPUT_FIELDS.includes(key) && !DASHSCOPE_LEGACY_INPUT.includes(key)) throw new Error(model + " doesn't take input." + key + DASHSCOPE_DOCS);
   }
-  Object.assign(parameters, nativeParameters);
-  delete parameters.prompt_extend;
+  for (const key of Object.keys(nativeParameters)) {
+    if (!DASHSCOPE_PARAMETER_FIELDS.includes(key)) throw new Error(model + " doesn't take parameters." + key + DASHSCOPE_DOCS);
+  }
+  const input = {};
+  if (req.prompt !== undefined) input.prompt = req.prompt;
+  Object.assign(input, nativeInput);
+  const parameters = Object.assign({}, nativeParameters);
   if (parameters.reference_task_type != null && !DASHSCOPE_TASK_TYPES.includes(parameters.reference_task_type))
     throw new Error(model + " reference_task_type must be one of " + DASHSCOPE_TASK_TYPES.join(", "));
-  for (const key of ["watermark", "audio"]) {
+  for (const key of ["watermark", "audio", "return_last_frame"]) {
     if (parameters[key] != null && typeof parameters[key] !== "boolean") throw new Error(key + " must be a boolean");
   }
-  if (parameters.seed != null && (!Number.isInteger(parameters.seed) || parameters.seed < -1 || parameters.seed > 2147483647))
-    throw new Error("seed must be an integer between -1 and 2147483647");
+  if (parameters.output_format != null && !DASHSCOPE_OUTPUT_FORMATS.includes(parameters.output_format))
+    throw new Error(model + " output_format must be one of " + DASHSCOPE_OUTPUT_FORMATS.join(", "));
 
   const sizeValue = nativeParameters.size;
   const size = sizeValue == null || sizeValue === "" ? {} : dashscopeSize(sizeValue);
@@ -1371,13 +1369,25 @@ function dashscopeBody(ctx) {
   parameters.duration = duration;
 
   if (input.media !== undefined && !Array.isArray(input.media)) throw new Error("input.media must be an array");
+  const legacy = DASHSCOPE_LEGACY_INPUT.filter((key) => input[key] !== undefined && input[key] !== null && input[key] !== "");
+  for (const key of legacy) {
+    if (key === "reference_images") {
+      if (!Array.isArray(input.reference_images) || input.reference_images.some((url) => typeof url !== "string" || !trimmed(url)))
+        throw new Error("input.reference_images must be a list of URLs");
+    } else if (typeof input[key] !== "string") throw new Error("input." + key + " must be a URL");
+  }
+  if (input.media && input.media.length && legacy.length) throw new Error("give references in input.media or in input." + legacy.join(", input.") + ", not both");
   if (!input.media || input.media.length === 0) {
     input.media = [];
-    const first = trimmed(input.first_frame_url) || trimmed(input.img_url) || firstImage(req);
-    const last = trimmed(input.last_frame_url) || secondImage(req);
-    if (first) input.media.push({ type: "first_frame", url: first });
-    if (last) input.media.push({ type: "last_frame", url: last });
-    if (trimmed(input.audio_url)) input.media.push({ type: "reference_audio", url: input.audio_url });
+    // img_url (Wan's image-to-video), image_url and first_frame_url
+    // (keyframes) all name the first frame; two different ones can't be meant.
+    const firsts = [trimmed(input.first_frame_url), trimmed(input.img_url), trimmed(input.image_url)].filter(Boolean);
+    if (new Set(firsts).size > 1) throw new Error("input.img_url, image_url and first_frame_url name one first frame: give one");
+    if (firsts.length) input.media.push({ type: "first_frame", url: firsts[0] });
+    if (trimmed(input.last_frame_url)) input.media.push({ type: "last_frame", url: trimmed(input.last_frame_url) });
+    for (const url of input.reference_images || []) input.media.push({ type: "reference_image", url: trimmed(url) });
+    if (trimmed(input.video_url)) input.media.push({ type: "reference_video", url: trimmed(input.video_url) });
+    if (trimmed(input.audio_url)) input.media.push({ type: "reference_audio", url: trimmed(input.audio_url) });
   }
   const counts = {};
   const limits = Object.assign({ first_frame: 1, last_frame: 1 }, profile.refs);
@@ -1391,10 +1401,7 @@ function dashscopeBody(ctx) {
   if ((frames && references) || (counts.last_frame && !counts.first_frame)) throw new Error("unsupported " + model + " input.media combination");
   if (!trimmed(input.prompt)) throw new Error(model + " requires a prompt");
   if (!input.media.length) delete input.media;
-  delete input.img_url;
-  delete input.first_frame_url;
-  delete input.last_frame_url;
-  delete input.audio_url;
+  for (const key of DASHSCOPE_LEGACY_INPUT) delete input[key];
   return { model: model, input: input, parameters: parameters };
 }
 
