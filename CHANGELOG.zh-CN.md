@@ -1,10 +1,17 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.2.2"
+version: "1.3.0"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.3.0]
+
+### 新增
+
+- Seed Audio 1.5（`doubao-seed-audio-1-5-261128`）和 Seed Audio 1.5 Unlock（`dola-seed-audio-1-5-261128`），走火山方舟的同步接口（`POST /api/v3/contents/generations`）：一个请求做一件事，由 `content` 里各项的 role 决定（用提示词生成、带参考音频或图片、给视频配声音、把视频翻译配音成 30 种语言之一、把一段音频拆成音轨），在同一个请求里返回生成好的音频。字段和方舟完全一致，多出来的字段在预扣之前就会被拒绝。
+- Seed Audio 按 `seconds`（生成音频的秒数，音轨分离按所有音轨的总时长算）和 `task` 计价。提交时按任务最多能生成的时长预扣（6 分钟；音轨分离按 6 条音轨、每条 6 分钟），完成后按 HaryAI 报回的秒数结算。
 
 ## [1.2.2]
 

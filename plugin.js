@@ -1,9 +1,10 @@
-// HaryAI for New API: Seedance and HappyWan video from HaryAI
+// HaryAI for New API: Seedance and HappyWan video and Seed Audio from HaryAI
 // (https://haryai.com) on a New API gateway. HaryAI answers each model in its
-// vendor's own format: Seedance in Volcengine Ark's, HappyWan in Alibaba's
-// (DashScope). The gateway's clients send that body and get the vendor's
-// task back; this driver passes the body through to https://api.haryai.com
-// (/api/v3 for Ark, /api/v1 for DashScope) and reads the answer.
+// vendor's own format: Seedance in Volcengine Ark's task API, Seed Audio in
+// Ark's synchronous one, HappyWan in Alibaba's (DashScope). The gateway's
+// clients send that body and get the vendor's answer back; this driver
+// passes the body through to https://api.haryai.com (/api/v3 for Ark,
+// /api/v1 for DashScope) and reads the answer.
 //
 // Bind it to a New API channel (type 60, Upstream task plugins) whose base
 // URL is https://api.haryai.com and whose key is a HaryAI API key, or to a
@@ -37,6 +38,14 @@ const VIDEO_MODELS = {
 const DASHSCOPE_MODELS = {
   "happywan": {resolutions: ["480P", "720P", "1080P"], minDuration: 2, maxDuration: 45, refs: {reference_image: 50, reference_video: 10, reference_audio: 10}, refSeconds: 45},
 };
+// Seed Audio (Ark's synchronous format): the longest output in seconds (a
+// separation: per track), references, the most tracks of a separation.
+const AUDIO_MODELS = {
+  "doubao-seed-audio-1-5-261128": {maxSeconds: 360, refs: {audio: 6, image: 1, video: 1}, tracks: 6},
+  "dola-seed-audio-1-5-261128": {maxSeconds: 360, refs: {audio: 6, image: 1, video: 1}, tracks: 6},
+};
+// The languages a video is dubbed into (dubbing_config.target_language).
+const DUBBING_LANGUAGES = ["zh", "en", "ja", "ko", "de", "fr", "pt-BR", "pt-PT", "es-ES", "es-MX", "it", "ru", "nl", "pl", "tr", "sv", "ar", "th", "id", "vi", "ms", "fil", "fi", "da", "no", "cs", "hu", "el", "ro", "hi"];
 // </models>
 
 const ALL_RESOLUTIONS = ["480p", "720p", "1080p"];
@@ -48,10 +57,10 @@ export const meta = {
   "key": "sunsiyuan_haryai",
   "name": "HaryAI",
   "description": {
-    "en": "HaryAI's Seedance and HappyWan video in Ark's and Alibaba's formats",
-    "zh": "HaryAI 的 Seedance 和 HappyWan 视频，火山方舟和阿里云百炼接口"
+    "en": "HaryAI's Seedance, HappyWan and Seed Audio in Ark's and Alibaba's formats",
+    "zh": "HaryAI 的 Seedance、HappyWan 和 Seed Audio，火山方舟和阿里云百炼接口"
   },
-  "version": "1.2.2",
+  "version": "1.3.0",
   "author": {
     "name": "HaryAI",
     "url": "https://haryai.com"
@@ -68,7 +77,9 @@ export const meta = {
     "dreamina-seedance-2-0-fast-260128",
     "doubao-seedance-2-0-mini-260615",
     "dreamina-seedance-2-0-mini-260615",
-    "happywan"
+    "happywan",
+    "doubao-seed-audio-1-5-261128",
+    "dola-seed-audio-1-5-261128"
   ],
   "baseUrl": "https://api.haryai.com",
   "upstreams": [
@@ -1002,6 +1013,73 @@ export const meta = {
           }
         }
       ]
+    },
+    {
+      "models": [
+        "doubao-seed-audio-1-5-261128",
+        "dola-seed-audio-1-5-261128"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Audio generation unit price",
+            "zh": "音频生成单价"
+          }
+        },
+        "task": {
+          "enum": [
+            "t2a",
+            "reference",
+            "reference_video",
+            "dubbing",
+            "separate"
+          ],
+          "enumLabels": {
+            "t2a": {
+              "en": "Text to audio",
+              "zh": "文生音频"
+            },
+            "reference": {
+              "en": "From reference audio or an image",
+              "zh": "参考音频或图片"
+            },
+            "reference_video": {
+              "en": "From a reference video",
+              "zh": "参考视频"
+            },
+            "dubbing": {
+              "en": "Video translation and dubbing",
+              "zh": "视频翻译配音"
+            },
+            "separate": {
+              "en": "Track separation",
+              "zh": "音轨分离"
+            }
+          },
+          "description": {
+            "en": "Task",
+            "zh": "任务"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "t2a 30s",
+          "facts": {
+            "seconds": 30,
+            "task": "t2a"
+          }
+        },
+        {
+          "label": "dubbing 60s",
+          "facts": {
+            "seconds": 60,
+            "task": "dubbing"
+          }
+        }
+      ]
     }
   ],
   "routes": [
@@ -1030,6 +1108,18 @@ export const meta = {
       "path": "/api/v1/tasks/:task_id",
       "type": "query",
       "render": "videoTaskStatus"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/contents/generations",
+      "type": "submit",
+      "models": [
+        "doubao-seed-audio-1-5-261128",
+        "dola-seed-audio-1-5-261128"
+      ],
+      "decode": "createAudio",
+      "render": "audioCreated",
+      "retainResult": false
     }
   ]
 };
@@ -1532,6 +1622,274 @@ function dashscopeNativeIntent(ctx) {
   return { kind: "submit", model: model, action: dashscopeAction(requestBody), requestBody: dashscopeNormalize(requestBody) };
 }
 
+// ── Seed Audio (Volcengine Ark's synchronous format) ─────────────────────────
+//
+// HaryAI serves Seed Audio on Ark's own synchronous route, POST
+// /api/v3/contents/generations: one request does one task, which the roles
+// of its content items decide, and the answer is the finished audio (no task
+// to poll; retainResult false). The fields are exactly Ark's (as HaryAI's
+// own gateway checks them, its docs at haryai.com/docs/audio): anything else
+// is refused before the hold. Custom voices (file://) and tos:// links are
+// refused; a video goes by public https URL.
+//
+// Billing: `seconds`, the seconds of generated audio (usage.duration_ms
+// rounded up; a separation counts every track), and `task`. The hold is the
+// most the task can produce, since this gateway can't measure the files
+// first: six minutes for text, reference and video tasks, and six tracks of
+// six minutes for a separation. The buyer needs that much balance; the
+// charge is what was made.
+
+const AUDIO_TASKS = ["t2a", "reference", "reference_video", "dubbing", "separate"];
+const AUDIO_PATH = "/api/v3/contents/generations";
+const AUDIO_FIELDS = ["model", "content", "output_format", "audio_config", "dubbing_config", "include", "watermark"];
+const AUDIO_OUTPUT_FORMATS = ["wav", "mp3", "pcm", "ogg_opus"];
+const AUDIO_INCLUDE = ["video_url", "subtitles.srt", "subtitles.jsonl", "subtitles_source.srt", "subtitles_source.jsonl"];
+const AUDIO_SAMPLE_RATES = [8000, 16000, 24000, 32000, 44100, 48000];
+const AUDIO_CONFIG = { speech_rate: [-50, 100], loudness_rate: [-50, 100], pitch_rate: [-12, 12] };
+const DIALOGUE_ENHANCEMENT = ["off", "low", "medium", "high"];
+// Each content type and the roles it may carry; text carries none.
+const AUDIO_ROLES = {
+  audio_url: ["reference_audio", "separate_audio"],
+  image_url: ["reference_image"],
+  video_url: ["reference_video", "dubbing_video"],
+};
+const AUDIO_ERROR_CODES = {
+  400: "InvalidParameter",
+  401: "AuthenticationError",
+  403: "AccessDenied",
+  404: "NotFound",
+  413: "RequestEntityTooLarge",
+  429: "RateLimitExceeded",
+  500: "InternalServiceError",
+};
+
+function audioModelOf(ctx) {
+  for (const model of [ctx && ctx.upstreamModel, ctx && ctx.model]) {
+    const name = trimmed(model);
+    if (Object.prototype.hasOwnProperty.call(AUDIO_MODELS, name)) return name;
+  }
+  return "";
+}
+
+function onlyFields(object, allowed, where) {
+  for (const key of Object.keys(object)) {
+    if (!allowed.includes(key)) throw new Error(where + " has no field " + key + "; it takes " + allowed.join(", "));
+  }
+}
+
+// A media link: https or http, a data URL where the item takes Base64, a
+// preset voice for reference audio.
+function checkAudioUrl(item, field, role) {
+  const holder = item[field];
+  if (!isObject(holder)) throw new Error(field + " must be an object with a url");
+  onlyFields(holder, ["url"], field);
+  const url = trimmed(holder.url);
+  if (!url) throw new Error(field + ".url is required");
+  const scheme = url.slice(0, url.indexOf(":") + 1).toLowerCase();
+  if (scheme === "file:") throw new Error("custom voices (file://) are not supported; use a preset voice (speaker://) or pass the reference audio itself");
+  if (scheme === "speaker:") {
+    if (role !== "reference_audio") throw new Error("a preset voice (speaker://) is reference audio only");
+    return;
+  }
+  if (scheme === "data:") {
+    if (field === "video_url") throw new Error("a video must be a public https URL, not Base64");
+    return;
+  }
+  if (scheme !== "https:" && scheme !== "http:") throw new Error(field + ".url must be a public https URL" + (field === "video_url" ? "" : ", a Base64 data URL") + (role === "reference_audio" ? " or a preset voice (speaker://)" : ""));
+}
+
+// The task, from the roles of the content items, after every item and its
+// counts are checked.
+function audioContentTask(content, profile) {
+  if (!Array.isArray(content) || !content.length) throw new Error("content must be a non-empty array");
+  const count = { text: 0, reference_audio: 0, separate_audio: 0, reference_image: 0, reference_video: 0, dubbing_video: 0 };
+  for (const item of content) {
+    if (!isObject(item)) throw new Error("each content item must be an object");
+    const type = trimmed(item.type);
+    if (type === "text") {
+      onlyFields(item, ["type", "text"], "a text item");
+      if (typeof item.text !== "string" || !trimmed(item.text)) throw new Error("a text item needs its text");
+      count.text++;
+      continue;
+    }
+    const roles = AUDIO_ROLES[type];
+    if (!roles) throw new Error("content type must be text, audio_url, image_url or video_url");
+    onlyFields(item, ["type", type, "role"], "a " + type + " item");
+    const role = trimmed(item.role);
+    if (!roles.includes(role)) throw new Error("a " + type + " item takes role " + roles.join(" or "));
+    checkAudioUrl(item, type, role);
+    count[role]++;
+  }
+  if (count.text > 1) throw new Error("content takes at most one text item");
+  const others = (allowed) => Object.keys(count).filter((role) => role !== "text" && count[role] && !allowed.includes(role));
+  if (count.dubbing_video) {
+    if (count.dubbing_video > 1 || count.text || others(["dubbing_video"]).length)
+      throw new Error("dubbing takes one dubbing_video and nothing else in content (no text)");
+    return "dubbing";
+  }
+  if (!count.text) throw new Error("content needs a text item (the prompt)");
+  if (count.separate_audio) {
+    if (count.separate_audio > 1 || others(["separate_audio"]).length) throw new Error("track separation takes the prompt and one separate_audio, nothing else");
+    return "separate";
+  }
+  if (count.reference_audio > profile.refs.audio) throw new Error("content takes at most " + profile.refs.audio + " reference_audio clips");
+  if (count.reference_image) {
+    if (count.reference_image > profile.refs.image || others(["reference_image"]).length) throw new Error("a reference_image goes alone: one image, without audio or video");
+    return "reference";
+  }
+  if (count.reference_video) {
+    if (count.reference_video > profile.refs.video) throw new Error("content takes one reference_video");
+    return "reference_video";
+  }
+  return count.reference_audio ? "reference" : "t2a";
+}
+
+function checkAudioNumber(value, name, min, max) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new Error(name + " must be a number from " + min + " to " + max);
+}
+
+function checkAudioConfig(config, task, format) {
+  if (config === undefined || config === null) return;
+  if (!isObject(config)) throw new Error("audio_config must be an object");
+  onlyFields(config, ["sample_rate"].concat(Object.keys(AUDIO_CONFIG)), "audio_config");
+  if (config.sample_rate !== undefined) {
+    if (!AUDIO_SAMPLE_RATES.includes(config.sample_rate)) throw new Error("audio_config.sample_rate must be one of " + AUDIO_SAMPLE_RATES.join(", "));
+    if (format === "ogg_opus" && config.sample_rate !== 48000) throw new Error("ogg_opus is 48000 Hz only");
+  }
+  for (const name of Object.keys(AUDIO_CONFIG)) {
+    if (config[name] === undefined) continue;
+    if (task === "separate" || task === "dubbing") throw new Error("audio_config." + name + " is not taken for " + (task === "separate" ? "track separation" : "dubbing"));
+    checkAudioNumber(config[name], "audio_config." + name, AUDIO_CONFIG[name][0], AUDIO_CONFIG[name][1]);
+  }
+}
+
+function checkDubbingConfig(config, task) {
+  if (task !== "dubbing") {
+    if (config !== undefined && config !== null) throw new Error("dubbing_config is for dubbing only (a dubbing_video in content)");
+    return;
+  }
+  if (!isObject(config)) throw new Error("dubbing needs dubbing_config with a target_language");
+  onlyFields(config, ["target_language", "custom_subtitle", "glossaries", "dialogue_enhancement"], "dubbing_config");
+  if (!DUBBING_LANGUAGES.includes(config.target_language)) throw new Error("dubbing_config.target_language must be one of " + DUBBING_LANGUAGES.join(", "));
+  if (config.dialogue_enhancement !== undefined && !DIALOGUE_ENHANCEMENT.includes(config.dialogue_enhancement))
+    throw new Error("dubbing_config.dialogue_enhancement must be one of " + DIALOGUE_ENHANCEMENT.join(", "));
+  if (config.custom_subtitle !== undefined) {
+    const subtitle = config.custom_subtitle;
+    if (!isObject(subtitle)) throw new Error("dubbing_config.custom_subtitle must be {format: \"srt\", url}");
+    onlyFields(subtitle, ["format", "url"], "dubbing_config.custom_subtitle");
+    if (subtitle.format !== "srt" || !/^https?:\/\//i.test(trimmed(subtitle.url))) throw new Error("dubbing_config.custom_subtitle must be {format: \"srt\", url} with a public https URL");
+    if (config.glossaries !== undefined) throw new Error("dubbing_config takes custom_subtitle or glossaries, not both");
+  }
+  if (config.glossaries !== undefined) {
+    if (!Array.isArray(config.glossaries) || config.glossaries.length > 20) throw new Error("dubbing_config.glossaries must be a list of up to 20 terms");
+    for (const term of config.glossaries) {
+      if (!isObject(term) || typeof term.source !== "string" || !trimmed(term.source)) throw new Error("each glossary term needs a source");
+      onlyFields(term, ["source", "target"], "a glossary term");
+      if (term.target !== undefined && typeof term.target !== "string") throw new Error("a glossary target must be text");
+    }
+  }
+}
+
+// The whole body against Ark's reference; its task.
+function checkAudioBody(body, profile) {
+  if (!isObject(body)) throw new Error("request body must be an object");
+  onlyFields(body, AUDIO_FIELDS, "the request");
+  if (!trimmed(body.model)) throw new Error("model is required");
+  const task = audioContentTask(body.content, profile);
+  const format = body.output_format === undefined ? "wav" : body.output_format;
+  if (!AUDIO_OUTPUT_FORMATS.includes(format)) throw new Error("output_format must be one of " + AUDIO_OUTPUT_FORMATS.join(", "));
+  checkAudioConfig(body.audio_config, task, format);
+  checkDubbingConfig(body.dubbing_config, task);
+  if (body.include !== undefined) {
+    if (!Array.isArray(body.include) || body.include.some((value) => !AUDIO_INCLUDE.includes(value))) throw new Error("include must be a list of " + AUDIO_INCLUDE.join(", "));
+  }
+  if (body.watermark !== undefined && typeof body.watermark !== "boolean") throw new Error("watermark must be true or false");
+  return task;
+}
+
+function audioProfile(ctx) {
+  const model = audioModelOf(ctx);
+  if (!model) throw new Error("unsupported model: " + trimmed(ctx && (ctx.upstreamModel || ctx.model)));
+  return AUDIO_MODELS[model];
+}
+
+// The seconds a request holds: the most its task can produce.
+function audioHoldSeconds(task, profile) {
+  return task === "separate" ? profile.maxSeconds * profile.tracks : profile.maxSeconds;
+}
+
+function audioIntent(ctx) {
+  if (!ctx.body || ctx.body.kind !== "json") throw new Error("JSON body required");
+  const body = ctx.body.value;
+  if (!isObject(body)) throw new Error("request body must be an object");
+  const model = trimmed(body.model);
+  if (!Object.prototype.hasOwnProperty.call(AUDIO_MODELS, model)) throw new Error(model + " is not an audio model; video goes to POST /api/v3/contents/generations/tasks");
+  const task = checkAudioBody(body, AUDIO_MODELS[model]);
+  return { kind: "submit", model: model, action: task, requestBody: { model: model, task: task, vendorBody: body } };
+}
+
+function audioSubmit(ctx) {
+  const req = ctx.requestBody || {};
+  const body = Object.assign({}, req.vendorBody);
+  const task = checkAudioBody(body, audioProfile(ctx));
+  body.model = ctx.upstreamModel || req.model;
+  return { url: ctx.baseUrl + AUDIO_PATH, method: "POST", headers: requestHeaders(ctx), body: body, action: task, rewriteModel: body.model };
+}
+
+// HaryAI answers in the request: the audio, or an error (an error answered
+// with 200 counts as a failure; nothing was made and nothing is billed).
+function audioSubmitted(ctx, resp) {
+  const taskId = trimmed(ctx.publicTaskId);
+  if (!taskId) throw new Error("missing gateway task id");
+  const body = isObject(resp.body) ? resp.body : {};
+  if (isObject(body.error)) {
+    const reason = (trimmed(body.error.code) || "upstream_error") + ": " + (trimmed(body.error.message) || "audio generation failed");
+    return { taskId: taskId, taskData: body, immediate: { status: "FAILURE", reason: reason } };
+  }
+  const audios = isObject(body.content) && Array.isArray(body.content.audios) ? body.content.audios : [];
+  const first = audios.find((audio) => isObject(audio) && trimmed(audio.url));
+  if (!first) return { taskId: taskId, taskData: body, immediate: { status: "FAILURE", reason: "the reply has no audio" } };
+  return { taskId: taskId, taskData: body, immediate: { status: "SUCCESS", progress: "100%", url: trimmed(first.url) } };
+}
+
+function audioUsage(ctx) {
+  if (ctx.usagePurpose === "billing_ratios") return null;
+  const req = ctx.requestBody || {};
+  const profile = audioProfile(ctx);
+  const task = checkAudioBody(req.vendorBody || {}, profile);
+  return { seconds: audioHoldSeconds(task, profile), task: task };
+}
+
+// The seconds billed: usage.duration_ms rounded up (separation: every track).
+function audioUsageOnComplete(body) {
+  const usage = isObject(body) && isObject(body.usage) ? body.usage : {};
+  const ms = Number(usage.duration_ms);
+  if (!Number.isFinite(ms) || ms < 0) return {};
+  return { seconds: Math.ceil(ms / 1000) };
+}
+
+function isAudioData(data) {
+  return isObject(data) && (isObject(data.usage) && data.usage.duration_ms !== undefined || (isObject(data.content) && Array.isArray(data.content.audios)));
+}
+
+// Ark's answer as HaryAI gave it, under this gateway's id and the model the
+// client named. The audio, subtitle and video links are signed links that
+// last 24 hours; clients download them at once.
+function audioCreated(ctx, task) {
+  const data = isObject(task.data) ? task.data : {};
+  const model = trimmed(task.properties && task.properties.origin_model_name) || trimmed(data.model);
+  if (task.status === "FAILURE") {
+    const error = isObject(data.error) ? data.error : {};
+    const code = trimmed(error.code) || "InternalServiceError";
+    const status = /RateLimit|Quota|Busy/i.test(code) ? 429 : /Internal|Timeout|Unavailable|ServerError/i.test(code) ? 500 : 400;
+    return { __status: status, __body: { error: { code: code, message: trimmed(error.message) || task.fail_reason || "audio generation failed" } } };
+  }
+  const out = Object.assign({}, data, { id: task.task_id });
+  if (model) out.model = model;
+  return out;
+}
+
+
 export const native = {
   // Ark's own body. A callback_url would reach HaryAI's task ids, which this
   // gateway never hands out; a draft_task names this gateway's task id,
@@ -1543,6 +1901,7 @@ export const native = {
     const model = trimmed(body.model);
     if (!model) throw new Error("model is required");
     if (dashscopeProfile(model)) throw new Error(model + " takes Alibaba's format: POST " + DASHSCOPE_SUBMIT_PATH);
+    if (Object.prototype.hasOwnProperty.call(AUDIO_MODELS, model)) throw new Error(model + " answers in the request: POST " + AUDIO_PATH);
     if (body.callback_url !== undefined && body.callback_url !== null) throw new Error("callback_url is not supported; query the task instead");
     if (!Array.isArray(body.content) || !body.content.some(isObject)) throw new Error("content is required");
     const hasReference = body.content.some((item) => isObject(item) && item.type !== "text");
@@ -1568,6 +1927,13 @@ export const native = {
   videoTaskStatus: function (ctx, task) {
     return dashscopeTask(task, ctx.artifacts);
   },
+  // Ark's synchronous body (Seed Audio), checked against the reference.
+  createAudio: function (ctx) {
+    return audioIntent(ctx);
+  },
+  audioCreated: function (ctx, task) {
+    return audioCreated(ctx, task);
+  },
   error: function (ctx, error) {
     if (DASHSCOPE_PATH.test(trimmed(ctx && ctx.path))) return dashscopeError(ctx, error);
     return { error: { code: ERROR_CODES[error.httpStatus] || "InternalServiceError", message: error.message } };
@@ -1575,6 +1941,7 @@ export const native = {
 };
 
 export function buildSubmitRequest(ctx) {
+  if (audioModelOf(ctx)) return audioSubmit(ctx);
   if (isDashScopeRequest(ctx)) return dashscopeSubmit(ctx);
   const req = ctx.requestBody;
   videoResolution(ctx);
@@ -1594,6 +1961,7 @@ export function buildSubmitRequest(ctx) {
 }
 
 export function parseSubmitResponse(ctx, resp) {
+  if (audioModelOf(ctx)) return audioSubmitted(ctx, resp);
   if (dashscopeModelOf(ctx)) return dashscopeSubmitted(resp);
   const id = resp.body && trimmed(resp.body.id);
   if (!id) {
@@ -1604,6 +1972,7 @@ export function parseSubmitResponse(ctx, resp) {
 }
 
 export function extractUsage(ctx) {
+  if (audioModelOf(ctx)) return audioUsage(ctx);
   if (isDashScopeRequest(ctx)) return dashscopeUsage(ctx);
   const req = ctx.requestBody || {};
   const body = req.vendorBody || {};
@@ -1624,6 +1993,7 @@ export function extractUsage(ctx) {
 }
 
 export function buildQueryRequest(ctx) {
+  if (audioModelOf(ctx)) throw new Error("Seed Audio answers in the request; there is no task to query");
   if (dashscopeModelOf(ctx) || isDashScopeData(ctx.data)) return dashscopeQuery(ctx);
   return { url: tasksUrl(ctx) + "/" + encodeURIComponent(ctx.taskId), method: "GET", headers: requestHeaders(ctx) };
 }
@@ -1657,7 +2027,7 @@ function videoUrl(task) {
 }
 
 export function listArtifacts(task) {
-  if (task.status !== "SUCCESS") return [];
+  if (task.status !== "SUCCESS" || audioModelOf(task)) return [];
   if (isDashScopeData(task.data)) return dashscopeVideoUrl(task.data) ? [{ key: "video", type: "video", mimeType: "video/mp4" }] : [];
   return videoUrl(task) ? [{ key: "video", type: "video", mimeType: "video/mp4" }] : [];
 }
@@ -1670,6 +2040,7 @@ export function buildContentRequest(ctx) {
 }
 
 export function extractUsageOnComplete(task, taskResult, body) {
+  if (audioModelOf(task) || isAudioData(body)) return audioUsageOnComplete(body);
   if (isDashScopeData(body)) return dashscopeUsageOnComplete(body);
   if (!isObject(body) || body.status !== "succeeded") return {};
   const facts = {};

@@ -1,12 +1,19 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.2.2"
+version: "1.3.0"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.3.0]
+
+### Added
+
+- Seed Audio 1.5 (`doubao-seed-audio-1-5-261128`) and Seed Audio 1.5 Unlock (`dola-seed-audio-1-5-261128`), on Volcengine Ark's synchronous API (`POST /api/v3/contents/generations`): one request does one task, decided by the roles in `content` (from a prompt, with reference audio or an image, sound for a video, dubbing a video into one of 30 languages, splitting an audio clip into tracks), and answers with the finished audio. Fields are exactly Ark's; anything else is refused before anything is held.
+- Price Seed Audio on `seconds` (the seconds of audio made; a separation counts every track) and `task`. A request holds the most its task can make (6 minutes; a separation 6 tracks of 6 minutes) and bills the seconds HaryAI reports.
 
 ## [1.2.2]
 
