@@ -1,12 +1,19 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.3.0"
+version: "1.4.0"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.4.0]
+
+### Added
+
+- Kling 4.5 Preview (`kling-4.5-preview-cn`) and Kling 4.5 Preview Unlock (`kling-4.5-preview`) via the Ark-compatible video endpoint. Generate a clip from a prompt or first and optional last frame in 480p or 1080p, from 3 to 45 seconds.
+- Settle Kling video charges using the output resolution and the seconds reported by HaryAI.
 
 ## [1.3.0]
 

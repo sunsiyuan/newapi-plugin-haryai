@@ -1,10 +1,17 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.3.0"
+version: "1.4.0"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.4.0]
+
+### 新增
+
+- 新增 Kling 4.5 Preview（`kling-4.5-preview-cn`）和 Kling 4.5 Preview Unlock（`kling-4.5-preview`）。两版都可通过兼容方舟的视频接口生成 480p 或 1080p 视频，支持 3 到 45 秒，可使用提示词、首帧或首尾帧。
+- Kling 按输出分辨率和 HaryAI 返回的成片秒数结算。
 
 ## [1.3.0]
 
