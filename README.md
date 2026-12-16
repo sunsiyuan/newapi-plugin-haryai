@@ -4,7 +4,7 @@ translations:
 ---
 # HaryAI
 
-Video and audio from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock, Kling 4.5 Preview, Kling 4.5 Preview Unlock, HappyWan, Seed Audio 1.5, Seed Audio 1.5 Unlock. The Unlock models have fewer content limits. Clients call each vendor's own API (Volcengine Ark's for Seedance and Seed Audio, Alibaba's for HappyWan), unchanged.
+Video and audio from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock, Kling 4.5 Preview, Kling 4.5 Preview Unlock, HappyWan, Seed Audio 1.5, Seed Audio 1.5 Unlock. The Seedance Unlock models have fewer content limits. Clients call each vendor's own API (Volcengine Ark's for Seedance and Seed Audio, Alibaba's for HappyWan), and Kling through an Ark-compatible video endpoint, unchanged.
 
 ## Channel setup
 

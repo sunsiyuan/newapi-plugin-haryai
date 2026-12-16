@@ -1,12 +1,19 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.0"
+version: "1.4.1"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.4.1]
+
+### Changed
+
+- The plugin description names kinds of model (video and audio) instead of a list that left out Kling.
+- Kling's duration range comes from the model table instead of being typed in the check.
 
 ## [1.4.0]
 

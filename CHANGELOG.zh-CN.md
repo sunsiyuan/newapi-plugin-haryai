@@ -1,10 +1,17 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.0"
+version: "1.4.1"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.4.1]
+
+### 变更
+
+- 插件简介改为写模型类别（视频和音频），不再列出漏掉 Kling 的型号清单。
+- Kling 的时长范围从型号表读取，不再在校验里写死。
 
 ## [1.4.0]
 

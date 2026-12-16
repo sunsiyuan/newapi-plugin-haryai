@@ -31,8 +31,8 @@ const VIDEO_MODELS = {
   "dreamina-seedance-2-0-fast-260128": {resolutions: ["480p", "720p"], maxDuration: 15, videoInput: true},
   "doubao-seedance-2-0-mini-260615": {resolutions: ["480p", "720p"], maxDuration: 15, videoInput: true},
   "dreamina-seedance-2-0-mini-260615": {resolutions: ["480p", "720p"], maxDuration: 15, videoInput: true},
-  "kling-4.5-preview-cn": {resolutions: ["480p", "1080p"], maxDuration: 45, kling: true, draft: true},
-  "kling-4.5-preview": {resolutions: ["480p", "1080p"], maxDuration: 45, kling: true, draft: true},
+  "kling-4.5-preview-cn": {resolutions: ["480p", "1080p"], maxDuration: 45, kling: true, minDuration: 3, draft: true},
+  "kling-4.5-preview": {resolutions: ["480p", "1080p"], maxDuration: 45, kling: true, minDuration: 3, draft: true},
 };
 // Alibaba's format (DashScope): output resolutions, the shortest and longest
 // duration in seconds, references of each kind, and the seconds the
@@ -59,10 +59,10 @@ export const meta = {
   "key": "sunsiyuan_haryai",
   "name": "HaryAI",
   "description": {
-    "en": "HaryAI's Seedance, HappyWan and Seed Audio in Ark's and Alibaba's formats",
-    "zh": "HaryAI 的 Seedance、HappyWan 和 Seed Audio，火山方舟和阿里云百炼接口"
+    "en": "HaryAI's video and audio models in Ark's and Alibaba's formats",
+    "zh": "HaryAI 的视频和音频模型，火山方舟和阿里云百炼接口"
   },
-  "version": "1.4.0",
+  "version": "1.4.1",
   "author": {
     "name": "HaryAI",
     "url": "https://haryai.com"
@@ -2094,7 +2094,7 @@ export function extractUsage(ctx) {
   let resolution = draftIds.length ? "1080p" : body.draft === true ? "480p" : "";
   if (!resolution || body.resolution) resolution = videoResolution(ctx);
   if (profile.kling) {
-    if (seconds < 3 || seconds > profile.maxDuration || !Number.isInteger(seconds)) throw new Error("Kling duration must be a whole number from 3 to 45 seconds");
+    if (seconds < profile.minDuration || seconds > profile.maxDuration || !Number.isInteger(seconds)) throw new Error("Kling duration must be a whole number from " + profile.minDuration + " to " + profile.maxDuration + " seconds");
     return { seconds, resolution: resolution.toUpperCase() };
   }
   const facts = { tokens: estimateTokens(seconds, resolution), resolution: resolution };
