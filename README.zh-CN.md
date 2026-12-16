@@ -3,7 +3,7 @@ locale: zh-CN
 ---
 # HaryAI
 
-在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频和音频模型，价格低于官方价：Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock、HappyWan、Seed Audio 1.5、Seed Audio 1.5 Unlock。Seedance Unlock 型号的内容限制更少。Seedance 和 Seed Audio 用火山方舟接口，HappyWan 用阿里云百炼接口，Kling 用兼容方舟的视频接口。
+在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频和音频模型，价格低于官方价：Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock、HappyWan、Seed Audio 1.5、Seed Audio 1.5 Unlock。Unlock 型号的内容限制更少。Seedance 和 Seed Audio 用火山方舟接口，HappyWan 用阿里云百炼接口，Kling 用兼容方舟的视频接口。
 
 ## 渠道设置
 
