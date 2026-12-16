@@ -17,7 +17,7 @@
 // The rest is written by hand.
 
 // <models>
-// Generated from HaryAI's catalog (11 video models a retail key can use).
+// Generated from HaryAI's catalog (13 video models a retail key can use).
 // Ark's format: output resolutions, the longest duration in seconds, Draft
 // mode, reference video.
 const VIDEO_MODELS = {
@@ -31,6 +31,8 @@ const VIDEO_MODELS = {
   "dreamina-seedance-2-0-fast-260128": {resolutions: ["480p", "720p"], maxDuration: 15, videoInput: true},
   "doubao-seedance-2-0-mini-260615": {resolutions: ["480p", "720p"], maxDuration: 15, videoInput: true},
   "dreamina-seedance-2-0-mini-260615": {resolutions: ["480p", "720p"], maxDuration: 15, videoInput: true},
+  "kling-4.5-preview-cn": {resolutions: ["480p", "1080p"], maxDuration: 45, kling: true, draft: true},
+  "kling-4.5-preview": {resolutions: ["480p", "1080p"], maxDuration: 45, kling: true, draft: true},
 };
 // Alibaba's format (DashScope): output resolutions, the shortest and longest
 // duration in seconds, references of each kind, and the seconds the
@@ -60,7 +62,7 @@ export const meta = {
     "en": "HaryAI's Seedance, HappyWan and Seed Audio in Ark's and Alibaba's formats",
     "zh": "HaryAI 的 Seedance、HappyWan 和 Seed Audio，火山方舟和阿里云百炼接口"
   },
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": {
     "name": "HaryAI",
     "url": "https://haryai.com"
@@ -77,6 +79,8 @@ export const meta = {
     "dreamina-seedance-2-0-fast-260128",
     "doubao-seedance-2-0-mini-260615",
     "dreamina-seedance-2-0-mini-260615",
+    "kling-4.5-preview-cn",
+    "kling-4.5-preview",
     "happywan",
     "doubao-seed-audio-1-5-261128",
     "dola-seed-audio-1-5-261128"
@@ -947,6 +951,108 @@ export const meta = {
             "tokens": 108000,
             "resolution": "720p",
             "video_input": "none"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "kling-4.5-preview-cn"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480P",
+            "1080P"
+          ],
+          "enumLabels": {
+            "480P": {
+              "en": "480P",
+              "zh": "480P"
+            },
+            "1080P": {
+              "en": "1080P",
+              "zh": "1080P"
+            }
+          },
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "480P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "480P"
+          }
+        },
+        {
+          "label": "1080P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "1080P"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "kling-4.5-preview"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480P",
+            "1080P"
+          ],
+          "enumLabels": {
+            "480P": {
+              "en": "480P",
+              "zh": "480P"
+            },
+            "1080P": {
+              "en": "1080P",
+              "zh": "1080P"
+            }
+          },
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "480P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "480P"
+          }
+        },
+        {
+          "label": "1080P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "1080P"
           }
         }
       ]
@@ -1987,6 +2093,10 @@ export function extractUsage(ctx) {
   // An unstated resolution is the one draft mode allows, else the highest.
   let resolution = draftIds.length ? "1080p" : body.draft === true ? "480p" : "";
   if (!resolution || body.resolution) resolution = videoResolution(ctx);
+  if (profile.kling) {
+    if (seconds < 3 || seconds > profile.maxDuration || !Number.isInteger(seconds)) throw new Error("Kling duration must be a whole number from 3 to 45 seconds");
+    return { seconds, resolution: resolution.toUpperCase() };
+  }
   const facts = { tokens: estimateTokens(seconds, resolution), resolution: resolution };
   if (profile.videoInput) facts.video_input = hasVideo(body.content) ? "video" : "none";
   return facts;
@@ -2045,6 +2155,10 @@ export function extractUsageOnComplete(task, taskResult, body) {
   if (!isObject(body) || body.status !== "succeeded") return {};
   const facts = {};
   const usage = body.usage || {};
+  if (profileOf(task).kling) {
+    const seconds = Number(usage.output_duration);
+    return Number.isInteger(seconds) && seconds >= 3 && seconds <= 45 ? { seconds } : {};
+  }
   let tokens = Number(usage.completion_tokens);
   if (!Number.isFinite(tokens) || tokens <= 0) tokens = Number(usage.total_tokens);
   if (Number.isFinite(tokens) && tokens > 0) facts.tokens = tokens;
