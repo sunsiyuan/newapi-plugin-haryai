@@ -17,7 +17,7 @@
 // The rest is written by hand.
 
 // <models>
-// Generated from HaryAI's catalog (13 video models a retail key can use).
+// Generated from HaryAI's catalog (14 video models a retail key can use).
 // Ark's format: output resolutions, the longest duration in seconds, Draft
 // mode, reference video.
 const VIDEO_MODELS = {
@@ -39,6 +39,7 @@ const VIDEO_MODELS = {
 // reference videos (and the reference audio) may run together.
 const DASHSCOPE_MODELS = {
   "happywan": {resolutions: ["480P", "720P", "1080P"], minDuration: 2, maxDuration: 45, refs: {reference_image: 50, reference_video: 10, reference_audio: 10}, refSeconds: 45},
+  "happywan-unlock": {resolutions: ["480P", "720P", "1080P"], minDuration: 2, maxDuration: 45, refs: {reference_image: 50, reference_video: 10, reference_audio: 10}, refSeconds: 45},
 };
 // Seed Audio (Ark's synchronous format): the longest output in seconds (a
 // separation: per track), references, the most tracks of a separation.
@@ -82,6 +83,7 @@ export const meta = {
     "kling-4.5-preview-cn",
     "kling-4.5-preview",
     "happywan",
+    "happywan-unlock",
     "doubao-seed-audio-1-5-261128",
     "dola-seed-audio-1-5-261128"
   ],
@@ -1060,6 +1062,69 @@ export const meta = {
     {
       "models": [
         "happywan"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480P",
+            "720P",
+            "1080P"
+          ],
+          "enumLabels": {
+            "480P": {
+              "en": "480P",
+              "zh": "480P"
+            },
+            "720P": {
+              "en": "720P",
+              "zh": "720P"
+            },
+            "1080P": {
+              "en": "1080P",
+              "zh": "1080P"
+            }
+          },
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "480P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "480P"
+          }
+        },
+        {
+          "label": "720P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "720P"
+          }
+        },
+        {
+          "label": "1080P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "1080P"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "happywan-unlock"
       ],
       "schema": {
         "seconds": {

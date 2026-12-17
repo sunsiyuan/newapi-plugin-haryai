@@ -4,7 +4,7 @@ translations:
 ---
 # HaryAI
 
-Video and audio from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock, Kling 4.5 Preview, Kling 4.5 Preview Unlock, HappyWan, Seed Audio 1.5, Seed Audio 1.5 Unlock. The Unlock models have fewer content limits. Clients call each vendor's own API (Volcengine Ark's for Seedance and Seed Audio, Alibaba's for HappyWan), and Kling through an Ark-compatible video endpoint, unchanged.
+Video and audio from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock, Kling 4.5 Preview, Kling 4.5 Preview Unlock, HappyWan, HappyWan Unlock, Seed Audio 1.5, Seed Audio 1.5 Unlock. The Unlock models have fewer content limits. Clients call each vendor's own API (Volcengine Ark's for Seedance and Seed Audio, Alibaba's for HappyWan), and Kling through an Ark-compatible video endpoint, unchanged.
 
 ## Channel setup
 
@@ -20,7 +20,7 @@ A **Task Plugin** channel bound to HaryAI works too, for video and audio only. L
 | Endpoint | Models |
 | --- | --- |
 | `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-5-260628`, `dreamina-seedance-2-5-260628`, `doubao-seedance-2-5-flash-261115`, `dreamina-seedance-2-5-flash-261115`, `doubao-seedance-2-0-260128`, `dreamina-seedance-2-0-260128`, `doubao-seedance-2-0-fast-260128`, `dreamina-seedance-2-0-fast-260128`, `doubao-seedance-2-0-mini-260615`, `dreamina-seedance-2-0-mini-260615`, `kling-4.5-preview-cn`, `kling-4.5-preview` |
-| `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan` |
+| `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan`, `happywan-unlock` |
 | `POST /api/v3/contents/generations` | `doubao-seed-audio-1-5-261128`, `dola-seed-audio-1-5-261128` |
 
 Clients poll `GET /api/v3/contents/generations/tasks/{task_id}` (Seedance) or `GET /api/v1/tasks/{task_id}` (HappyWan) and download the video from your gateway. Seed Audio answers in the request itself: the reply holds links to the audio (and the video or subtitles it was asked for), which last 24 hours.
@@ -50,6 +50,7 @@ Each model's official price as a billing expression: open the model's **Pricing*
 | `kling-4.5-preview-cn` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.197) : tier("480p", u("seconds") * 0.049)` |
 | `kling-4.5-preview` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.197) : tier("480p", u("seconds") * 0.049)` |
 | `happywan` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
+| `happywan-unlock` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
 | `doubao-seed-audio-1-5-261128` | `u("task") == "t2a" ? tier("t2a", u("seconds") * 0.00251) : u("task") == "reference" ? tier("reference", u("seconds") * 0.00251) : u("task") == "reference_video" ? tier("reference_video", u("seconds") * 0.01506) : u("task") == "dubbing" ? tier("dubbing", u("seconds") * 0.01004) : tier("separate", u("seconds") * 0.000878)` |
 | `dola-seed-audio-1-5-261128` | `u("task") == "t2a" ? tier("t2a", u("seconds") * 0.0025) : u("task") == "reference" ? tier("reference", u("seconds") * 0.0025) : u("task") == "reference_video" ? tier("reference_video", u("seconds") * 0.015) : u("task") == "dubbing" ? tier("dubbing", u("seconds") * 0.01) : tier("separate", u("seconds") * 0.000833)` |
 

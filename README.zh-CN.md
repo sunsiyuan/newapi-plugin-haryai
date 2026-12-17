@@ -3,7 +3,7 @@ locale: zh-CN
 ---
 # HaryAI
 
-在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频和音频模型，价格低于官方价：Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock、HappyWan、Seed Audio 1.5、Seed Audio 1.5 Unlock。Unlock 型号的内容限制更少。Seedance 和 Seed Audio 用火山方舟接口，HappyWan 用阿里云百炼接口，Kling 用兼容方舟的视频接口。
+在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频和音频模型，价格低于官方价：Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock、HappyWan、HappyWan Unlock、Seed Audio 1.5、Seed Audio 1.5 Unlock。Unlock 型号的内容限制更少。Seedance 和 Seed Audio 用火山方舟接口，HappyWan 用阿里云百炼接口，Kling 用兼容方舟的视频接口。
 
 ## 渠道设置
 
@@ -19,7 +19,7 @@ locale: zh-CN
 | 接口 | 模型 |
 | --- | --- |
 | `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-5-260628`、`dreamina-seedance-2-5-260628`、`doubao-seedance-2-5-flash-261115`、`dreamina-seedance-2-5-flash-261115`、`doubao-seedance-2-0-260128`、`dreamina-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128`、`dreamina-seedance-2-0-fast-260128`、`doubao-seedance-2-0-mini-260615`、`dreamina-seedance-2-0-mini-260615`、`kling-4.5-preview-cn`、`kling-4.5-preview` |
-| `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan` |
+| `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan`、`happywan-unlock` |
 | `POST /api/v3/contents/generations` | `doubao-seed-audio-1-5-261128`、`dola-seed-audio-1-5-261128` |
 
 客户端轮询 `GET /api/v3/contents/generations/tasks/{task_id}`（Seedance）或 `GET /api/v1/tasks/{task_id}`（HappyWan），从你的网关下载视频。Seed Audio 在同一个请求里直接返回结果：回包里是音频的链接（以及请求里要的视频或字幕），有效 24 小时。
@@ -49,6 +49,7 @@ Seed Audio 的价格表有两个字段：`seconds` 是生成音频的秒数，�
 | `kling-4.5-preview-cn` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.197) : tier("480p", u("seconds") * 0.049)` |
 | `kling-4.5-preview` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.197) : tier("480p", u("seconds") * 0.049)` |
 | `happywan` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
+| `happywan-unlock` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
 | `doubao-seed-audio-1-5-261128` | `u("task") == "t2a" ? tier("t2a", u("seconds") * 0.00251) : u("task") == "reference" ? tier("reference", u("seconds") * 0.00251) : u("task") == "reference_video" ? tier("reference_video", u("seconds") * 0.01506) : u("task") == "dubbing" ? tier("dubbing", u("seconds") * 0.01004) : tier("separate", u("seconds") * 0.000878)` |
 | `dola-seed-audio-1-5-261128` | `u("task") == "t2a" ? tier("t2a", u("seconds") * 0.0025) : u("task") == "reference" ? tier("reference", u("seconds") * 0.0025) : u("task") == "reference_video" ? tier("reference_video", u("seconds") * 0.015) : u("task") == "dubbing" ? tier("dubbing", u("seconds") * 0.01) : tier("separate", u("seconds") * 0.000833)` |
 
