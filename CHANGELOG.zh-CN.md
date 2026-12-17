@@ -1,10 +1,16 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.1"
+version: "1.4.2"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.4.2]
+
+### 新增
+
+- HappyWan Unlock（`happywan-unlock`）：内容限制更少的 HappyWan，和 HappyWan 一样用阿里 DashScope 格式。
 
 ## [1.4.1]
 

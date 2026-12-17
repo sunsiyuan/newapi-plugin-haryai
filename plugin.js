@@ -63,7 +63,7 @@ export const meta = {
     "en": "HaryAI's video and audio models in Ark's and Alibaba's formats",
     "zh": "HaryAI 的视频和音频模型，火山方舟和阿里云百炼接口"
   },
-  "version": "1.4.1",
+  "version": "1.4.2",
   "author": {
     "name": "HaryAI",
     "url": "https://haryai.com"

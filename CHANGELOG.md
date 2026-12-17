@@ -1,12 +1,18 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.1"
+version: "1.4.2"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.4.2]
+
+### Added
+
+- HappyWan Unlock (`happywan-unlock`): HappyWan with fewer content limits, in Alibaba's DashScope format like HappyWan.
 
 ## [1.4.1]
 
