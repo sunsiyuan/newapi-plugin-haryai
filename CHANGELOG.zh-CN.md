@@ -1,10 +1,16 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.2"
+version: "1.4.3"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.4.3]
+
+### 新增
+
+- Seedance 2.6（`doubao-seedance-2-6-261215`）和内容限制更少的 Seedance 2.6 Unlock（`dreamina-seedance-2-6-261215`），用火山方舟格式：720p 或 1080p，4 到 30 秒，支持参考图、参考视频和参考音频，不支持 Draft 模式。
 
 ## [1.4.2]
 

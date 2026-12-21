@@ -1,12 +1,18 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.2"
+version: "1.4.3"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.4.3]
+
+### Added
+
+- Seedance 2.6 (`doubao-seedance-2-6-261215`) and Seedance 2.6 Unlock (`dreamina-seedance-2-6-261215`), with fewer content limits, in Volcengine Ark's format: 720p or 1080p, 4 to 30 seconds, reference images, videos and audio. No Draft mode.
 
 ## [1.4.2]
 
