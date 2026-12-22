@@ -49,8 +49,8 @@ Each model's official price as a billing expression: open the model's **Pricing*
 | `dreamina-seedance-2-0-fast-260128` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 3.3 / 1000000) : tier("base", u("tokens") * 5.6 / 1000000)` |
 | `doubao-seedance-2-0-mini-260615` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 2.1 / 1000000) : tier("base", u("tokens") * 3.5 / 1000000)` |
 | `dreamina-seedance-2-0-mini-260615` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 2.1 / 1000000) : tier("base", u("tokens") * 3.5 / 1000000)` |
-| `kling-4.5-preview-cn` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.197) : tier("480p", u("seconds") * 0.049)` |
-| `kling-4.5-preview` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.197) : tier("480p", u("seconds") * 0.049)` |
+| `kling-4.5-preview-cn` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.246) : tier("480p", u("seconds") * 0.066)` |
+| `kling-4.5-preview` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.246) : tier("480p", u("seconds") * 0.066)` |
 | `happywan` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
 | `happywan-unlock` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
 | `doubao-seed-audio-1-5-261128` | `u("task") == "t2a" ? tier("t2a", u("seconds") * 0.00251) : u("task") == "reference" ? tier("reference", u("seconds") * 0.00251) : u("task") == "reference_video" ? tier("reference_video", u("seconds") * 0.01506) : u("task") == "dubbing" ? tier("dubbing", u("seconds") * 0.01004) : tier("separate", u("seconds") * 0.000878)` |
