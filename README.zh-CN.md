@@ -3,7 +3,7 @@ locale: zh-CN
 ---
 # HaryAI
 
-在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频和音频模型，价格低于官方价：Seedance 2.6、Seedance 2.6 Unlock、Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock、HappyWan、HappyWan Unlock、Seed Audio 1.5、Seed Audio 1.5 Unlock。Unlock 型号的内容限制更少。Seedance 和 Seed Audio 用火山方舟接口，HappyWan 用阿里云百炼接口，Kling 用兼容方舟的视频接口。
+在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频和音频模型，价格低于官方价：Seedance 2.6、Seedance 2.6 Unlock、Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock、HappyWan、HappyWan Unlock、Wan 3.0、Seed Audio 1.5、Seed Audio 1.5 Unlock。Unlock 型号的内容限制更少。Seedance 和 Seed Audio 用火山方舟接口，HappyWan 和 Wan 3.0 用阿里云百炼接口，Kling 用兼容方舟的视频接口。
 
 ## 渠道设置
 
@@ -19,16 +19,16 @@ locale: zh-CN
 | 接口 | 模型 |
 | --- | --- |
 | `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-6-261215`、`dreamina-seedance-2-6-261215`、`doubao-seedance-2-5-260628`、`dreamina-seedance-2-5-260628`、`doubao-seedance-2-5-flash-261115`、`dreamina-seedance-2-5-flash-261115`、`doubao-seedance-2-0-260128`、`dreamina-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128`、`dreamina-seedance-2-0-fast-260128`、`doubao-seedance-2-0-mini-260615`、`dreamina-seedance-2-0-mini-260615`、`kling-4.5-preview-cn`、`kling-4.5-preview` |
-| `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan`、`happywan-unlock` |
+| `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan`、`happywan-unlock`、`wan3.0-video` |
 | `POST /api/v3/contents/generations` | `doubao-seed-audio-1-5-261128`、`dola-seed-audio-1-5-261128` |
 
-客户端轮询 `GET /api/v3/contents/generations/tasks/{task_id}`（Seedance）或 `GET /api/v1/tasks/{task_id}`（HappyWan），从你的网关下载视频。Seed Audio 在同一个请求里直接返回结果：回包里是音频的链接（以及请求里要的视频或字幕），有效 24 小时。
+客户端轮询 `GET /api/v3/contents/generations/tasks/{task_id}`（Seedance）或 `GET /api/v1/tasks/{task_id}`（HappyWan、Wan 3.0），从你的网关下载视频。Seed Audio 在同一个请求里直接返回结果：回包里是音频的链接（以及请求里要的视频或字幕），有效 24 小时。
 
 ## 计费
 
 Seedance 的价格表有三个字段：`tokens` 是 Seedance 的计费 token，提交时按请求的时长和分辨率预估，完成后按实际数量结算；`resolution` 是输出分辨率；`video_input` 表示请求里有没有参考视频，有参考视频时 Seedance 的单价更低。
 
-HappyWan 的价格表有两个字段：`seconds` 是生成视频的秒数加上参考视频的秒数，提交时按请求的时长预估（-1 按 45 秒算，带参考视频时再加 45 秒），完成后按 HaryAI 报回的秒数结算；`resolution` 是输出分辨率（480P、720P、1080P）。
+HappyWan 和 Wan 3.0 的价格表有两个字段：`seconds` 是生成视频的秒数加上参考视频的秒数，提交时按请求的时长预估（HappyWan 的 -1 按 45 秒算，带参考视频时再加 45 秒；Wan 3.0 的 -1 按 30 秒算，带参考视频时再加 15 秒，合计最多 30 秒），完成后按 HaryAI 报回的秒数结算；`resolution` 是输出分辨率（480P、720P、1080P）。
 
 Seed Audio 的价格表有两个字段：`seconds` 是生成音频的秒数，音轨分离按所有音轨的总时长算；`task` 是任务类型：`t2a`（用提示词生成）、`reference`（带参考音频或图片）、`reference_video`（给视频配声音）、`dubbing`（把视频翻译配音成另一种语言）、`separate`（把一段音频拆成音轨）。提交时插件按这个任务最多能生成的时长预扣，6 分钟（音轨分离按 6 条音轨、每条 6 分钟），所以买家余额要够这个数；完成后按 HaryAI 报回的秒数结算。
 
@@ -52,6 +52,7 @@ Seed Audio 的价格表有两个字段：`seconds` 是生成音频的秒数，�
 | `kling-4.5-preview` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.246) : tier("480p", u("seconds") * 0.066)` |
 | `happywan` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
 | `happywan-unlock` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
+| `wan3.0-video` | `u("resolution") == "1080P" ? tier("1080p", u("seconds") * 0.2) : u("resolution") == "720P" ? tier("720p", u("seconds") * 0.1) : tier("480p", u("seconds") * 0.05)` |
 | `doubao-seed-audio-1-5-261128` | `u("task") == "t2a" ? tier("t2a", u("seconds") * 0.00251) : u("task") == "reference" ? tier("reference", u("seconds") * 0.00251) : u("task") == "reference_video" ? tier("reference_video", u("seconds") * 0.01506) : u("task") == "dubbing" ? tier("dubbing", u("seconds") * 0.01004) : tier("separate", u("seconds") * 0.000878)` |
 | `dola-seed-audio-1-5-261128` | `u("task") == "t2a" ? tier("t2a", u("seconds") * 0.0025) : u("task") == "reference" ? tier("reference", u("seconds") * 0.0025) : u("task") == "reference_video" ? tier("reference_video", u("seconds") * 0.015) : u("task") == "dubbing" ? tier("dubbing", u("seconds") * 0.01) : tier("separate", u("seconds") * 0.000833)` |
 
@@ -83,7 +84,7 @@ curl https://your-gateway.example.com/api/v3/contents/generations \
 
 - 不支持 `callback_url`，请轮询任务。
 - 只有 Seedance 2.5 支持 Draft 模式（`"draft": true`）。
-- HappyWan 必须写提示词，带参考素材时也一样；参考素材以 URL 形式放在 `input.media` 里。
+- HappyWan 和 Wan 3.0 必须写提示词，带参考素材时也一样；参考素材以 URL 形式放在 `input.media` 里。
 - HaryAI 只保留生成好的视频 24 小时，请在这之前从你的网关下载。
 - Seed Audio 一个请求要十几秒到几分钟，翻译配音的耗时和视频本身差不多。`RELAY_TIMEOUT` 请保持 0 或设为 900 以上；网关前面如果有代理，读超时也要设到 900 秒以上，Cloudflare 的 100 秒会把长请求截断。
 - Seed Audio 的视频只能用公开的 https 链接，音频可以用链接、Base64 或预置音色（`speaker://`），不支持自定义音色（`file://`）。

@@ -1,4 +1,4 @@
-// HaryAI for New API: Seedance and HappyWan video and Seed Audio from HaryAI
+// HaryAI for New API: Seedance, HappyWan and Wan video and Seed Audio from HaryAI
 // (https://haryai.com) on a New API gateway. HaryAI answers each model in its
 // vendor's own format: Seedance in Volcengine Ark's task API, Seed Audio in
 // Ark's synchronous one, HappyWan in Alibaba's (DashScope). The gateway's
@@ -17,7 +17,7 @@
 // The rest is written by hand.
 
 // <models>
-// Generated from HaryAI's catalog (16 video models a retail key can use).
+// Generated from HaryAI's catalog (17 video models a retail key can use).
 // Ark's format: output resolutions, the longest duration in seconds, Draft
 // mode, reference video.
 const VIDEO_MODELS = {
@@ -38,10 +38,13 @@ const VIDEO_MODELS = {
 };
 // Alibaba's format (DashScope): output resolutions, the shortest and longest
 // duration in seconds, references of each kind, and the seconds the
-// reference videos (and the reference audio) may run together.
+// reference videos (and the reference audio) may run together; the
+// parameters only it takes, its section in HaryAI's docs, and the most its
+// reference video and output run together.
 const DASHSCOPE_MODELS = {
-  "happywan": {resolutions: ["480P", "720P", "1080P"], minDuration: 2, maxDuration: 45, refs: {reference_image: 50, reference_video: 10, reference_audio: 10}, refSeconds: 45},
-  "happywan-unlock": {resolutions: ["480P", "720P", "1080P"], minDuration: 2, maxDuration: 45, refs: {reference_image: 50, reference_video: 10, reference_audio: 10}, refSeconds: 45},
+  "happywan": {resolutions: ["480P", "720P", "1080P"], minDuration: 2, maxDuration: 45, refs: {reference_image: 50, reference_video: 10, reference_audio: 10}, refSeconds: 45, parameters: ["reference_task_type", "return_last_frame", "output_format"], docs: "happywan"},
+  "happywan-unlock": {resolutions: ["480P", "720P", "1080P"], minDuration: 2, maxDuration: 45, refs: {reference_image: 50, reference_video: 10, reference_audio: 10}, refSeconds: 45, parameters: ["reference_task_type", "return_last_frame", "output_format"], docs: "happywan"},
+  "wan3.0-video": {resolutions: ["480P", "720P", "1080P"], minDuration: 2, maxDuration: 30, refs: {reference_image: 10, reference_video: 5, reference_audio: 5}, refSeconds: 15, parameters: ["seed", "prompt_extend"], docs: "wan-3-0", totalSeconds: 30},
 };
 // Seed Audio (Ark's synchronous format): the longest output in seconds (a
 // separation: per track), references, the most tracks of a separation.
@@ -65,7 +68,7 @@ export const meta = {
     "en": "HaryAI's video and audio models in Ark's and Alibaba's formats",
     "zh": "HaryAI 的视频和音频模型，火山方舟和阿里云百炼接口"
   },
-  "version": "1.4.3",
+  "version": "1.4.4",
   "author": {
     "name": "HaryAI",
     "url": "https://haryai.com"
@@ -88,6 +91,7 @@ export const meta = {
     "kling-4.5-preview",
     "happywan",
     "happywan-unlock",
+    "wan3.0-video",
     "doubao-seed-audio-1-5-261128",
     "dola-seed-audio-1-5-261128"
   ],
@@ -1337,6 +1341,69 @@ export const meta = {
     },
     {
       "models": [
+        "wan3.0-video"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480P",
+            "720P",
+            "1080P"
+          ],
+          "enumLabels": {
+            "480P": {
+              "en": "480P",
+              "zh": "480P"
+            },
+            "720P": {
+              "en": "720P",
+              "zh": "720P"
+            },
+            "1080P": {
+              "en": "1080P",
+              "zh": "1080P"
+            }
+          },
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "480P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "480P"
+          }
+        },
+        {
+          "label": "720P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "720P"
+          }
+        },
+        {
+          "label": "1080P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "1080P"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
         "doubao-seed-audio-1-5-261128",
         "dola-seed-audio-1-5-261128"
       ],
@@ -1575,7 +1642,7 @@ const ERROR_CODES = {
   500: "InternalServiceError",
 };
 
-// ── HappyWan, in Alibaba's format (DashScope) ──────────────────────────────
+// ── HappyWan and Wan, in Alibaba's format (DashScope) ──────────────────────
 // Clients send DashScope's body to the video-synthesis path and poll
 // /api/v1/tasks/{task_id}; HaryAI serves the same paths, checks the same
 // limits and answers in DashScope's shape. The request is checked here first,
@@ -1714,19 +1781,17 @@ function dashscopeNormalize(value) {
   return req;
 }
 
-// The fields a DashScope request may carry: only those HappyWan's API
-// reference documents (help.aliyun.com and alibabacloud.com, read
-// 2026-12-11): input prompt and media; parameters reference_task_type,
-// resolution, ratio, duration, audio, return_last_frame, output_format,
-// watermark. Wan 2.x's negative_prompt, seed, prompt_extend, shot_type and
-// template are not in it, so they are refused, as HaryAI refuses them.
+// The fields a DashScope request may carry: only those the model's own API
+// reference documents (help.aliyun.com and alibabacloud.com, HappyWan's read
+// 2026-12-11, Wan 3.0's 2026-12-23): input prompt and media, and the
+// parameters below plus the model's own (DASHSCOPE_MODELS parameters).
+// Anything else is refused, as HaryAI refuses it.
 // DASHSCOPE_LEGACY_INPUT is Alibaba's older Wan 2.x input and size its older
 // parameter: they are translated into input.media, resolution and ratio.
 const DASHSCOPE_INPUT_FIELDS = ["prompt", "media"];
 const DASHSCOPE_LEGACY_INPUT = ["img_url", "image_url", "first_frame_url", "last_frame_url", "reference_images", "video_url", "audio_url"];
-const DASHSCOPE_PARAMETER_FIELDS = ["resolution", "ratio", "duration", "audio", "watermark", "reference_task_type", "return_last_frame", "output_format", "size"];
+const DASHSCOPE_PARAMETER_FIELDS = ["resolution", "ratio", "duration", "audio", "watermark", "size"];
 const DASHSCOPE_OUTPUT_FORMATS = ["mp4", "mov"];
-const DASHSCOPE_DOCS = "; see https://haryai.com/docs/video#happywan";
 
 // The body HaryAI gets: {model, input, parameters}, as Alibaba documents it.
 function dashscopeBody(ctx) {
@@ -1734,15 +1799,16 @@ function dashscopeBody(ctx) {
   const model = dashscopeModelOf(ctx);
   const profile = dashscopeProfile(model);
   if (!profile) throw new Error("unsupported model: " + trimmed(ctx.upstreamModel || ctx.model));
+  const docs = "; see https://haryai.com/docs/video#" + profile.docs;
   const metadata = objectValue(req.metadata, "metadata");
   if (metadata.model !== undefined && metadata.model !== model && metadata.model !== req.model) throw new Error("can't change model with metadata");
   const nativeInput = objectValue(metadata.input, "metadata.input");
   const nativeParameters = objectValue(metadata.parameters, "metadata.parameters");
   for (const key of Object.keys(nativeInput)) {
-    if (!DASHSCOPE_INPUT_FIELDS.includes(key) && !DASHSCOPE_LEGACY_INPUT.includes(key)) throw new Error(model + " doesn't take input." + key + DASHSCOPE_DOCS);
+    if (!DASHSCOPE_INPUT_FIELDS.includes(key) && !DASHSCOPE_LEGACY_INPUT.includes(key)) throw new Error(model + " doesn't take input." + key + docs);
   }
   for (const key of Object.keys(nativeParameters)) {
-    if (!DASHSCOPE_PARAMETER_FIELDS.includes(key)) throw new Error(model + " doesn't take parameters." + key + DASHSCOPE_DOCS);
+    if (!DASHSCOPE_PARAMETER_FIELDS.includes(key) && !profile.parameters.includes(key)) throw new Error(model + " doesn't take parameters." + key + docs);
   }
   const input = {};
   if (req.prompt !== undefined) input.prompt = req.prompt;
@@ -1750,9 +1816,11 @@ function dashscopeBody(ctx) {
   const parameters = Object.assign({}, nativeParameters);
   if (parameters.reference_task_type != null && !DASHSCOPE_TASK_TYPES.includes(parameters.reference_task_type))
     throw new Error(model + " reference_task_type must be one of " + DASHSCOPE_TASK_TYPES.join(", "));
-  for (const key of ["watermark", "audio", "return_last_frame"]) {
+  for (const key of ["watermark", "audio", "return_last_frame", "prompt_extend"]) {
     if (parameters[key] != null && typeof parameters[key] !== "boolean") throw new Error(key + " must be a boolean");
   }
+  if (parameters.seed != null && (!Number.isInteger(parameters.seed) || parameters.seed < 0 || parameters.seed > 2147483647))
+    throw new Error("seed must be an integer between 0 and 2147483647");
   if (parameters.output_format != null && !DASHSCOPE_OUTPUT_FORMATS.includes(parameters.output_format))
     throw new Error(model + " output_format must be one of " + DASHSCOPE_OUTPUT_FORMATS.join(", "));
 
@@ -1847,14 +1915,15 @@ function dashscopeSubmitted(resp) {
 }
 
 // The hold: the stated output (the longest for -1) plus, with a reference
-// video, the longest the reference videos may run; completion bills the
-// seconds HaryAI reports.
+// video, the longest the reference videos may run, up to the model's limit on
+// both together; completion bills the seconds HaryAI reports.
 function dashscopeUsage(ctx) {
   const body = dashscopeBody(ctx);
   const profile = dashscopeProfile(body.model);
   const hasReferenceVideo = (body.input.media || []).some((media) => media.type === "reference_video");
   const output = body.parameters.duration === -1 ? profile.maxDuration : body.parameters.duration;
-  const seconds = output + (hasReferenceVideo ? profile.refSeconds : 0);
+  const held = output + (hasReferenceVideo ? profile.refSeconds : 0);
+  const seconds = profile.totalSeconds ? Math.min(held, profile.totalSeconds) : held;
   if (ctx.usagePurpose === "billing_ratios") return { seconds: seconds };
   return { seconds: seconds, resolution: body.parameters.resolution };
 }

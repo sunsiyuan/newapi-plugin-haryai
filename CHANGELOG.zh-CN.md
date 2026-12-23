@@ -1,10 +1,16 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.3"
+version: "1.4.4"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.4.4]
+
+### 新增
+
+- Wan 3.0（`wan3.0-video`），用阿里 DashScope 格式：480P、720P 或 1080P，2 到 30 秒，支持首尾帧、参考图、参考视频和参考音频，以及 `seed` 和 `prompt_extend`。
 
 ## [1.4.3]
 

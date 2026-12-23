@@ -1,12 +1,18 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.3"
+version: "1.4.4"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.4.4]
+
+### Added
+
+- Wan 3.0 (`wan3.0-video`) in Alibaba's DashScope format: 480P, 720P or 1080P, 2 to 30 seconds, first and last frames, reference images, videos and audio, plus `seed` and `prompt_extend`.
 
 ## [1.4.3]
 
