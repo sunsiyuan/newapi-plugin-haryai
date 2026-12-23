@@ -1,12 +1,18 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.4"
+version: "1.4.5"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.4.5]
+
+### Added
+
+- Seedance 2.6 Flash Unlock (`dreamina-seedance-2-6-flash-261215`), the cheaper Seedance 2.6 with fewer content limits, in Volcengine Ark's format: 720p or 1080p, 4 to 30 seconds, up to 10 reference images, 5 videos and 5 audio clips. No Draft mode.
 
 ## [1.4.4]
 

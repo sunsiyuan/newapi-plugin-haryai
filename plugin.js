@@ -17,12 +17,13 @@
 // The rest is written by hand.
 
 // <models>
-// Generated from HaryAI's catalog (17 video models a retail key can use).
+// Generated from HaryAI's catalog (18 video models a retail key can use).
 // Ark's format: output resolutions, the longest duration in seconds, Draft
 // mode, reference video.
 const VIDEO_MODELS = {
   "doubao-seedance-2-6-261215": {resolutions: ["720p", "1080p"], maxDuration: 30, videoInput: true},
   "dreamina-seedance-2-6-261215": {resolutions: ["720p", "1080p"], maxDuration: 30, videoInput: true},
+  "dreamina-seedance-2-6-flash-261215": {resolutions: ["720p", "1080p"], maxDuration: 30, videoInput: true},
   "doubao-seedance-2-5-260628": {resolutions: ["480p", "720p", "1080p"], maxDuration: 30, draft: true, videoInput: true},
   "dreamina-seedance-2-5-260628": {resolutions: ["480p", "720p", "1080p"], maxDuration: 30, draft: true, videoInput: true},
   "doubao-seedance-2-5-flash-261115": {resolutions: ["480p", "720p"], maxDuration: 30, videoInput: true},
@@ -68,7 +69,7 @@ export const meta = {
     "en": "HaryAI's video and audio models in Ark's and Alibaba's formats",
     "zh": "HaryAI 的视频和音频模型，火山方舟和阿里云百炼接口"
   },
-  "version": "1.4.4",
+  "version": "1.4.5",
   "author": {
     "name": "HaryAI",
     "url": "https://haryai.com"
@@ -77,6 +78,7 @@ export const meta = {
   "models": [
     "doubao-seedance-2-6-261215",
     "dreamina-seedance-2-6-261215",
+    "dreamina-seedance-2-6-flash-261215",
     "doubao-seedance-2-5-260628",
     "dreamina-seedance-2-5-260628",
     "doubao-seedance-2-5-flash-261115",
@@ -259,6 +261,79 @@ export const meta = {
     {
       "models": [
         "dreamina-seedance-2-6-261215"
+      ],
+      "schema": {
+        "tokens": {
+          "type": "number",
+          "unit": "token",
+          "description": {
+            "en": "Billing token unit price",
+            "zh": "计费 Token 单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "720p",
+            "1080p"
+          ],
+          "enumLabels": {
+            "720p": {
+              "en": "720p",
+              "zh": "720p"
+            },
+            "1080p": {
+              "en": "1080p",
+              "zh": "1080p"
+            }
+          },
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        },
+        "video_input": {
+          "enum": [
+            "none",
+            "video"
+          ],
+          "enumLabels": {
+            "none": {
+              "en": "No reference video",
+              "zh": "无参考视频"
+            },
+            "video": {
+              "en": "With reference video",
+              "zh": "有参考视频"
+            }
+          },
+          "description": {
+            "en": "Reference video input",
+            "zh": "参考视频输入"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "720p 5s",
+          "facts": {
+            "tokens": 108000,
+            "resolution": "720p",
+            "video_input": "none"
+          }
+        },
+        {
+          "label": "1080p 5s",
+          "facts": {
+            "tokens": 243000,
+            "resolution": "1080p",
+            "video_input": "none"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "dreamina-seedance-2-6-flash-261215"
       ],
       "schema": {
         "tokens": {

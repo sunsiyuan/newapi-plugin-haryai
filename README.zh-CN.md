@@ -3,7 +3,7 @@ locale: zh-CN
 ---
 # HaryAI
 
-在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频和音频模型，价格低于官方价：Seedance 2.6、Seedance 2.6 Unlock、Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock、HappyWan、HappyWan Unlock、Wan 3.0、Seed Audio 1.5、Seed Audio 1.5 Unlock。Unlock 型号的内容限制更少。Seedance 和 Seed Audio 用火山方舟接口，HappyWan 和 Wan 3.0 用阿里云百炼接口，Kling 用兼容方舟的视频接口。
+在你的 New API 里接入 [HaryAI](https://haryai.com) 的视频和音频模型，价格低于官方价：Seedance 2.6、Seedance 2.6 Unlock、Seedance 2.6 Flash Unlock、Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock、HappyWan、HappyWan Unlock、Wan 3.0、Seed Audio 1.5、Seed Audio 1.5 Unlock。Unlock 型号的内容限制更少。Seedance 和 Seed Audio 用火山方舟接口，HappyWan 和 Wan 3.0 用阿里云百炼接口，Kling 用兼容方舟的视频接口。
 
 ## 渠道设置
 
@@ -18,7 +18,7 @@ locale: zh-CN
 
 | 接口 | 模型 |
 | --- | --- |
-| `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-6-261215`、`dreamina-seedance-2-6-261215`、`doubao-seedance-2-5-260628`、`dreamina-seedance-2-5-260628`、`doubao-seedance-2-5-flash-261115`、`dreamina-seedance-2-5-flash-261115`、`doubao-seedance-2-0-260128`、`dreamina-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128`、`dreamina-seedance-2-0-fast-260128`、`doubao-seedance-2-0-mini-260615`、`dreamina-seedance-2-0-mini-260615`、`kling-4.5-preview-cn`、`kling-4.5-preview` |
+| `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-6-261215`、`dreamina-seedance-2-6-261215`、`dreamina-seedance-2-6-flash-261215`、`doubao-seedance-2-5-260628`、`dreamina-seedance-2-5-260628`、`doubao-seedance-2-5-flash-261115`、`dreamina-seedance-2-5-flash-261115`、`doubao-seedance-2-0-260128`、`dreamina-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128`、`dreamina-seedance-2-0-fast-260128`、`doubao-seedance-2-0-mini-260615`、`dreamina-seedance-2-0-mini-260615`、`kling-4.5-preview-cn`、`kling-4.5-preview` |
 | `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan`、`happywan-unlock`、`wan3.0-video` |
 | `POST /api/v3/contents/generations` | `doubao-seed-audio-1-5-261128`、`dola-seed-audio-1-5-261128` |
 
@@ -38,6 +38,7 @@ Seed Audio 的价格表有两个字段：`seconds` 是生成音频的秒数，�
 | --- | --- |
 | `doubao-seedance-2-6-261215` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7.7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 12.8 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 7 / 1000000) : tier("base", u("tokens") * 11.7 / 1000000)` |
 | `dreamina-seedance-2-6-261215` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7.7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 12.8 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 7 / 1000000) : tier("base", u("tokens") * 11.7 / 1000000)` |
+| `dreamina-seedance-2-6-flash-261215` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 2.5 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 4.2 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 2.8 / 1000000) : tier("base", u("tokens") * 4.7 / 1000000)` |
 | `doubao-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 11.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.4 / 1000000) : tier("base", u("tokens") * 10.7 / 1000000)` |
 | `dreamina-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 11.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.4 / 1000000) : tier("base", u("tokens") * 10.7 / 1000000)` |
 | `doubao-seedance-2-5-flash-261115` | `u("video_input") == "video" ? tier("base_ref", u("tokens") * 4.3 / 1000000) : tier("base", u("tokens") * 7 / 1000000)` |
