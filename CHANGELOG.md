@@ -1,12 +1,18 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.5"
+version: "1.4.6"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.4.6]
+
+### Added
+
+- Seedance 2.6 Flash (`doubao-seedance-2-6-flash-261215`) in Volcengine Ark's format: 480p, 720p or 1080p, 4 to 30 seconds, up to 10 reference images, 5 videos and 5 audio clips. No Draft mode. Its Unlock stays at 720p and 1080p.
 
 ## [1.4.5]
 

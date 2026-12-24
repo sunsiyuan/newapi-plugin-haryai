@@ -4,7 +4,7 @@ translations:
 ---
 # HaryAI
 
-Video and audio from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.6, Seedance 2.6 Unlock, Seedance 2.6 Flash Unlock, Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock, Kling 4.5 Preview, Kling 4.5 Preview Unlock, HappyWan, HappyWan Unlock, Wan 3.0, Seed Audio 1.5, Seed Audio 1.5 Unlock. The Unlock models have fewer content limits. Clients call each vendor's own API (Volcengine Ark's for Seedance and Seed Audio, Alibaba's for HappyWan and Wan 3.0), and Kling through an Ark-compatible video endpoint, unchanged.
+Video and audio from [HaryAI](https://haryai.com) on your New API gateway, below the official price: Seedance 2.6, Seedance 2.6 Unlock, Seedance 2.6 Flash, Seedance 2.6 Flash Unlock, Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock, Kling 4.5 Preview, Kling 4.5 Preview Unlock, HappyWan, HappyWan Unlock, Wan 3.0, Seed Audio 1.5, Seed Audio 1.5 Unlock. The Unlock models have fewer content limits. Clients call each vendor's own API (Volcengine Ark's for Seedance and Seed Audio, Alibaba's for HappyWan and Wan 3.0), and Kling through an Ark-compatible video endpoint, unchanged.
 
 ## Channel setup
 
@@ -19,7 +19,7 @@ A **Task Plugin** channel bound to HaryAI works too, for video and audio only. L
 
 | Endpoint | Models |
 | --- | --- |
-| `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-6-261215`, `dreamina-seedance-2-6-261215`, `dreamina-seedance-2-6-flash-261215`, `doubao-seedance-2-5-260628`, `dreamina-seedance-2-5-260628`, `doubao-seedance-2-5-flash-261115`, `dreamina-seedance-2-5-flash-261115`, `doubao-seedance-2-0-260128`, `dreamina-seedance-2-0-260128`, `doubao-seedance-2-0-fast-260128`, `dreamina-seedance-2-0-fast-260128`, `doubao-seedance-2-0-mini-260615`, `dreamina-seedance-2-0-mini-260615`, `kling-4.5-preview-cn`, `kling-4.5-preview` |
+| `POST /api/v3/contents/generations/tasks` | `doubao-seedance-2-6-261215`, `dreamina-seedance-2-6-261215`, `doubao-seedance-2-6-flash-261215`, `dreamina-seedance-2-6-flash-261215`, `doubao-seedance-2-5-260628`, `dreamina-seedance-2-5-260628`, `doubao-seedance-2-5-flash-261115`, `dreamina-seedance-2-5-flash-261115`, `doubao-seedance-2-0-260128`, `dreamina-seedance-2-0-260128`, `doubao-seedance-2-0-fast-260128`, `dreamina-seedance-2-0-fast-260128`, `doubao-seedance-2-0-mini-260615`, `dreamina-seedance-2-0-mini-260615`, `kling-4.5-preview-cn`, `kling-4.5-preview` |
 | `POST /api/v1/services/aigc/video-generation/video-synthesis` | `happywan`, `happywan-unlock`, `wan3.0-video` |
 | `POST /api/v3/contents/generations` | `doubao-seed-audio-1-5-261128`, `dola-seed-audio-1-5-261128` |
 
@@ -39,6 +39,7 @@ Each model's official price as a billing expression: open the model's **Pricing*
 | --- | --- |
 | `doubao-seedance-2-6-261215` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7.7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 12.8 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 7 / 1000000) : tier("base", u("tokens") * 11.7 / 1000000)` |
 | `dreamina-seedance-2-6-261215` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7.7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 12.8 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 7 / 1000000) : tier("base", u("tokens") * 11.7 / 1000000)` |
+| `doubao-seedance-2-6-flash-261215` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 2.5 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 4.2 / 1000000) : u("resolution") == "480p" && u("video_input") == "video" ? tier("480p_ref", u("tokens") * 3.2 / 1000000) : u("resolution") == "480p" ? tier("480p", u("tokens") * 5.2 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 2.8 / 1000000) : tier("base", u("tokens") * 4.7 / 1000000)` |
 | `dreamina-seedance-2-6-flash-261215` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 2.5 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 4.2 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 2.8 / 1000000) : tier("base", u("tokens") * 4.7 / 1000000)` |
 | `doubao-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 11.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.4 / 1000000) : tier("base", u("tokens") * 10.7 / 1000000)` |
 | `dreamina-seedance-2-5-260628` | `u("resolution") == "1080p" && u("video_input") == "video" ? tier("1080p_ref", u("tokens") * 7 / 1000000) : u("resolution") == "1080p" ? tier("1080p", u("tokens") * 11.7 / 1000000) : u("video_input") == "video" ? tier("base_ref", u("tokens") * 6.4 / 1000000) : tier("base", u("tokens") * 10.7 / 1000000)` |
@@ -64,7 +65,7 @@ Each model's official price as a billing expression: open the model's **Pricing*
 curl https://your-gateway.example.com/api/v3/contents/generations/tasks \
   -H "Authorization: Bearer sk-..." \
   -H "Content-Type: application/json" \
-  -d '{"model": "doubao-seedance-2-5-flash-261115", "content": [{"type": "text", "text": "A cat on a windowsill"}], "duration": 5, "resolution": "480p"}'
+  -d '{"model": "doubao-seedance-2-6-flash-261215", "content": [{"type": "text", "text": "A cat on a windowsill"}], "duration": 5, "resolution": "480p"}'
 ```
 
 ```bash

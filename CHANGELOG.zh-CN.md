@@ -1,10 +1,16 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.5"
+version: "1.4.6"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.4.6]
+
+### 新增
+
+- Seedance 2.6 Flash（`doubao-seedance-2-6-flash-261215`），用火山方舟格式：480p、720p 或 1080p，4 到 30 秒，最多 10 张参考图、5 段参考视频、5 段参考音频。没有样片模式。它的 Unlock 版仍然只有 720p 和 1080p。
 
 ## [1.4.5]
 
