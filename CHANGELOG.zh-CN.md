@@ -1,10 +1,16 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.6"
+version: "1.4.7"
 locale: "zh-CN"
 ---
 # Changelog
+
+## [1.4.7]
+
+### 新增
+
+- Seedance 2.6 Flash Unlock（`dreamina-seedance-2-6-flash-261215`）支持 480p，原有的 720p 和 1080p 不变。480p 单独定价，如果你手动填过这个模型的价格，请从 README 复制新的表达式。
 
 ## [1.4.6]
 

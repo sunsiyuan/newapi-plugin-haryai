@@ -24,7 +24,7 @@ const VIDEO_MODELS = {
   "doubao-seedance-2-6-261215": {resolutions: ["720p", "1080p"], maxDuration: 30, videoInput: true},
   "dreamina-seedance-2-6-261215": {resolutions: ["720p", "1080p"], maxDuration: 30, videoInput: true},
   "doubao-seedance-2-6-flash-261215": {resolutions: ["480p", "720p", "1080p"], maxDuration: 30, videoInput: true},
-  "dreamina-seedance-2-6-flash-261215": {resolutions: ["720p", "1080p"], maxDuration: 30, videoInput: true},
+  "dreamina-seedance-2-6-flash-261215": {resolutions: ["480p", "720p", "1080p"], maxDuration: 30, videoInput: true},
   "doubao-seedance-2-5-260628": {resolutions: ["480p", "720p", "1080p"], maxDuration: 30, draft: true, videoInput: true},
   "dreamina-seedance-2-5-260628": {resolutions: ["480p", "720p", "1080p"], maxDuration: 30, draft: true, videoInput: true},
   "doubao-seedance-2-5-flash-261115": {resolutions: ["480p", "720p"], maxDuration: 30, videoInput: true},
@@ -70,7 +70,7 @@ export const meta = {
     "en": "HaryAI's video and audio models in Ark's and Alibaba's formats",
     "zh": "HaryAI 的视频和音频模型，火山方舟和阿里云百炼接口"
   },
-  "version": "1.4.6",
+  "version": "1.4.7",
   "author": {
     "name": "HaryAI",
     "url": "https://haryai.com"
@@ -434,10 +434,15 @@ export const meta = {
         },
         "resolution": {
           "enum": [
+            "480p",
             "720p",
             "1080p"
           ],
           "enumLabels": {
+            "480p": {
+              "en": "480p",
+              "zh": "480p"
+            },
             "720p": {
               "en": "720p",
               "zh": "720p"
@@ -474,6 +479,14 @@ export const meta = {
         }
       },
       "examples": [
+        {
+          "label": "480p 5s",
+          "facts": {
+            "tokens": 48037.5,
+            "resolution": "480p",
+            "video_input": "none"
+          }
+        },
         {
           "label": "720p 5s",
           "facts": {

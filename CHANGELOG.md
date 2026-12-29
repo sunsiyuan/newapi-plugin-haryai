@@ -1,12 +1,18 @@
 ---
 changelogVersion: 1
 plugin: "sunsiyuan_haryai"
-version: "1.4.6"
+version: "1.4.7"
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
 ---
 # Changelog
+
+## [1.4.7]
+
+### Added
+
+- 480p on Seedance 2.6 Flash Unlock (`dreamina-seedance-2-6-flash-261215`), beside 720p and 1080p. 480p has a price of its own: if you set this model's price by hand, copy the new expression from the README.
 
 ## [1.4.6]
 
